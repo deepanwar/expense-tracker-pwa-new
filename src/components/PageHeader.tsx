@@ -1,12 +1,12 @@
 import { ChevronLeftIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, type LinkProps } from '@tanstack/react-router'
 import { Button } from '@/components/ui/button'
 
 type PageHeaderProps = {
   title: string
   /** Shows a back button linking here. */
-  backTo?: string
+  backTo?: LinkProps['to']
   /** Right-aligned slot, e.g. an "Add" button. */
   action?: ReactNode
 }

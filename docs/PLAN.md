@@ -26,13 +26,13 @@ The single source of truth for what is done and what is next.
 ## Phase 1: Scaffold + auth
 
 - [x] Scaffold from the Vite `react-ts` template
-- [x] Add dependencies: `@supabase/supabase-js`, `@tanstack/react-query`, `react-router-dom`, `tailwindcss` (v4, `@tailwindcss/vite`), `vite-plugin-pwa`
+- [x] Add dependencies: `@supabase/supabase-js`, `@tanstack/react-query`, `react-router-dom` (now TanStack Router, D16), `tailwindcss` (v4, `@tailwindcss/vite`), `vite-plugin-pwa`
 - [x] Add dev dependencies: `vitest`, `@testing-library/react`, `jsdom`, `supabase` (CLI)
 - [x] `src/lib/supabase.ts`: typed client from env vars
 - [x] `src/lib/database.types.ts`: generated from the live project with `pnpm gen:types` (D9 resolved)
 - [x] `src/lib/money.ts` + `money.test.ts`: `parseRupees`, `formatINR`, `toRupeeString`, `splitEqual`, `sumPaise`
 - [x] `src/auth/AuthProvider.tsx`: session state via `getSession` + `onAuthStateChange`
-- [x] `src/auth/RequireAuth.tsx`: route guard that redirects to `/login`
+- [x] Route guard that redirects to `/login` (now `beforeLoad` in `src/routes/_app.tsx`, D16)
 - [x] `LoginPage` with "Continue with Google" (`signInWithOAuth`, `redirectTo: window.location.origin`)
 - [x] App shell: bottom nav (Home, Activity, Add, Reports, Settings), logout in Settings; placeholder screens for later phases
 - [x] PWA manifest (name, short_name, icons 192/512 + maskable, theme_color, `display: standalone`) and an app-shell-only service worker
@@ -64,7 +64,7 @@ The single source of truth for what is done and what is next.
 - [ ] Payload builders for `expense` and `income` (see [DATABASE.md](DATABASE.md#payload-per-transaction-type))
 - [ ] Add form: type toggle (expense/income), amount, account, category, date (default today), description, notes
 - [ ] Transaction list: grouped by date, newest first, paginated; shows my share and the category icon
-- [ ] Tap a row to edit (same form, passes `id`); delete with confirm, then sets `deleted_at`
+- [ ] Tap a row to open `/transactions/$id` (route `_app/transactions/$id.tsx`) to edit (same form, passes `id`); delete with confirm (`AlertDialog`), then sets `deleted_at`
 - [ ] After any write, invalidate the `transactions`, `accountBalances`, `memberBalances` and `spending` queries
 
 **Done when:** an expense lowers the account balance, income raises it, edits persist, and a deleted row disappears from the list and the balances.
@@ -123,7 +123,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
-- 2026-12-13: Committed Phase 2 (`f598bd6`). Added dark theme (D15). Compared TanStack Router vs React Router (decision pending).
+- 2026-12-13: Committed Phase 2 (`f598bd6`). Added dark theme (D15). Switched to TanStack Router (D16).
 - 2026-12-13: CLI linked. Marked 0001 as applied in remote history (`migration repair`), pushed 0002, verified grants with `has_table_privilege`. Switched to generated types, which caught `account_balances` having no `opening_balance` column; `listAccounts` now reads it from `accounts`.
 - 2026-12-13: Found missing GRANTs (`42501` on `profiles`); wrote `0002_grants.sql` (D14).
 - 2026-12-13: Initial commit on `main`. Phase 2 built on branch `phase-2-accounts-categories` (accounts + categories screens, AmountInput). Next: manual checks, then Phase 3.

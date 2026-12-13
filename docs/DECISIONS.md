@@ -20,7 +20,7 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 **Why:** One model covers personal, shared and loans, and grows into Splitwise-style groups without reshaping data. Settlements stay out of spending reports.
 
 ## D4: Frontend libraries (2026-12-13)
-**Decision:** Tailwind CSS v4, TanStack Query v5, React Router, Vitest. No form library and no component library for the MVP.
+**Decision:** Tailwind CSS v4, TanStack Query v5, React Router (replaced in D16), Vitest. No form library and no component library for the MVP.
 **Why:** Small app; the forms are custom (payers and splits) and gain little from a form library. TanStack Query handles caching and invalidation after RPC writes.
 **Alternatives:** shadcn/ui (adopted in D13), React Hook Form.
 
@@ -53,7 +53,7 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 **Why:** Tokens never appear in the URL fragment; it is the recommended browser flow.
 
 ## D11: Tooling from the current Vite template (2026-12-13)
-**Decision:** Vite 8, TypeScript 7, oxlint (not ESLint), Vitest 5 configured inside `vite.config.ts`, React Router 7 via `react-router-dom` with `createBrowserRouter`.
+**Decision:** Vite 8, TypeScript 7, oxlint (not ESLint), Vitest 5 configured inside `vite.config.ts`, React Router 7 via `react-router-dom` with `createBrowserRouter` (replaced by TanStack Router in D16).
 **Why:** Template defaults; nothing to gain from swapping them.
 
 ## D12: pnpm as the only package manager (2026-12-13)
@@ -72,3 +72,8 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 ## D15: Dark theme with next-themes (2026-12-13)
 **Decision:** `next-themes` (`attribute="class"`, default `system`, localStorage key `theme`) instead of the hand-written Vite provider from the shadcn docs. An inline script in `index.html` sets the `dark` class before first paint, and the `theme-color` meta follows the resolved theme (teal in light, `#0a0a0a` in dark).
 **Why:** The shadcn `sonner` Toaster already reads `useTheme()` from next-themes, so one provider serves both. System mode follows the phone setting.
+
+## D16: TanStack Router instead of React Router (2026-12-13)
+**Decision:** `@tanstack/react-router` with file-based routes (`@tanstack/router-plugin/vite`, `autoCodeSplitting`). Router context carries `queryClient` and `auth`; the `_app` pathless layout guards with `beforeLoad`. `routeTree.gen.ts` is committed. Build order is `vite build && tsc -b` so the route tree is regenerated before the type check.
+**Why:** Type-checked links and params, validated URL search params for the Phase 7 filters, and loaders that fit TanStack Query. Switched while there were only 8 routes.
+**Alternatives:** React Router 7 (more mature; full type safety only in framework mode).

@@ -1,6 +1,6 @@
 import { ChevronRightIcon, LandmarkIcon, LogOutIcon, TagIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '@tanstack/react-router'
 import { signOut } from '@/auth/useSession'
 import { PageHeader } from '@/components/PageHeader'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -15,7 +15,7 @@ import { AppearanceSetting } from './AppearanceSetting'
 const links = [
   { to: '/settings/accounts', title: 'Accounts', description: 'Bank, cash, cards and wallets', icon: LandmarkIcon },
   { to: '/settings/categories', title: 'Categories', description: 'Defaults and your own', icon: TagIcon },
-]
+] as const
 
 function initials(name: string) {
   return name

@@ -17,7 +17,8 @@
   "overrides": [
     {
       "files": [
-        "src/components/ui/**"
+        "src/components/ui/**",
+        "src/routes/**"
       ],
       "rules": {
         "react/only-export-components": "off"
@@ -26,6 +27,7 @@
   ],
   "ignorePatterns": [
     ".agents/**",
-    "dist/**"
+    "dist/**",
+    "src/routeTree.gen.ts"
   ]
 }

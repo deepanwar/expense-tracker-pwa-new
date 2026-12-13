@@ -1,17 +1,12 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router-dom'
-import { FullScreenSpinner } from '@/components/FullScreenSpinner'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import { signInWithGoogle, useSession } from './useSession'
+import { signInWithGoogle } from './useSession'
 
 export function LoginPage() {
-  const { session, loading } = useSession()
+  // Signed-in users are redirected away by the /login route's beforeLoad.
   const [error, setError] = useState<string | null>(null)
   const [pending, setPending] = useState(false)
-
-  if (loading) return <FullScreenSpinner />
-  if (session) return <Navigate to="/" replace />
 
   async function handleClick() {
     setError(null)
