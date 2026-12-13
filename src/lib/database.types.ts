@@ -670,7 +670,7 @@ export type Database = {
       }
       can_see_transaction: { Args: { tid: string }; Returns: boolean }
       is_group_member: { Args: { gid: string }; Returns: boolean }
-      run_due_recurring: { Args: Record<PropertyKey, never>; Returns: number }
+      run_due_recurring: { Args: { p_today?: string }; Returns: number }
       save_transaction: { Args: { p: Json }; Returns: string }
       shares_group: { Args: { other: string }; Returns: boolean }
     }

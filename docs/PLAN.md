@@ -107,12 +107,15 @@ The single source of truth for what is done and what is next.
 
 ## Phase 6: Recurring transactions
 
-- [ ] **First:** a new migration to fix the `run_due_recurring` issue (see [DATABASE.md](DATABASE.md#known-issues))
-- [ ] Recurring rule form: reuses the transaction form to build `template`, then frequency, interval, start date (monthly rules default to the 1st), optional end date
-- [ ] Rules list: pause/resume (`is_active`), edit, show next run date
-- [ ] Call `run_due_recurring()` once per app open after login; invalidate queries if it returns > 0
+- [x] **First:** a new migration to fix the `run_due_recurring` issue (`0003_run_due_recurring_fix.sql`, applied) (see [DATABASE.md](DATABASE.md#known-issues))
+- [x] Recurring rule form: reuses the transaction form to build `template`, then frequency, interval, start date (monthly rules default to the 1st), optional end date
+- [x] Rules list: pause/resume (`is_active`), edit, show next run date
+- [x] Call `run_due_recurring()` once per app open after login; invalidate queries if it returns > 0
 
 **Done when:** a rule with a past start date backfills each due date exactly once, and reopening the app on both phones creates no duplicates and no errors.
+
+- [x] `pnpm test`, `pnpm build`, `pnpm lint` pass
+- [ ] Manual: rule with a past start date backfills once; reopening the app adds nothing; the flatmate's app opens without errors
 
 ## Phase 7: Reports, filters, export
 
@@ -133,6 +136,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: Phase 6 code on branch `phase-6-recurring`: migration 0003 applied (own rules only, local date, per-rule errors, no month drift), Settings → Recurring list with pause/resume, rule editor reusing the transaction forms, run on app open. Next: manual backfill check, then Phase 7.
 - 2026-12-13: Phase 5 code on branch `phase-5-balances-settle`: home balance card, loans (Add → Loan), UPI settings, settle-up page (Android intent / chooser / QR, iOS QR first, confirm before recording), manual payments, payment history. Next: deploy to HTTPS, then the real ₹1 test.
 - 2026-12-13: Phase 4 code on branch `phase-4-shared-expenses`: flat group screen, shared expense form (single/multiple payers, equal/exact split, live remaining), shared edit, "Rahul paid ₹X · you owe ₹Y" list lines. Manual checks wait on the flatmate test user.
 - 2026-12-13: Phase 3 built: transaction list, add/edit form, category picker, soft delete, `lib/dates.ts`. Next: manual checks, then Phase 4.

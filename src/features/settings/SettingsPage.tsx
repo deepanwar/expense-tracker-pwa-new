@@ -1,4 +1,4 @@
-import { ChevronRightIcon, HomeIcon, IndianRupeeIcon, LandmarkIcon, LogOutIcon, TagIcon } from 'lucide-react'
+import { ChevronRightIcon, HomeIcon, IndianRupeeIcon, LandmarkIcon, LogOutIcon, RepeatIcon, TagIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { signOut } from '@/auth/useSession'
@@ -16,6 +16,7 @@ const links = [
   { to: '/settings/group', title: 'Flat', description: 'Your flatmate and shared bills', icon: HomeIcon },
   { to: '/settings/accounts', title: 'Accounts', description: 'Bank, cash, cards and wallets', icon: LandmarkIcon },
   { to: '/settings/categories', title: 'Categories', description: 'Defaults and your own', icon: TagIcon },
+  { to: '/settings/recurring', title: 'Recurring', description: 'Rent, wifi and other repeats', icon: RepeatIcon },
   { to: '/settings/upi', title: 'UPI', description: 'Your UPI ID and payment app', icon: IndianRupeeIcon },
 ] as const
 

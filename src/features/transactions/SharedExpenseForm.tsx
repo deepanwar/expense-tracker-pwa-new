@@ -33,6 +33,7 @@ import { cn } from '@/lib/utils'
 import { DeleteTransactionButton } from './DeleteTransactionButton'
 import { useSaveTransaction } from './hooks'
 import { buildGroupExpensePayload } from './payload'
+import type { TemplateMode } from './templateMode'
 import { newRowKey, orderMembers, sharedTotals, splitOf, payersOf, type SharedValues } from './sharedForm'
 
 type Props = {
@@ -40,10 +41,12 @@ type Props = {
   groupId: string
   members: Member[]
   initial: SharedValues
+  /** Set when the form edits a recurring rule's template. */
+  template?: TemplateMode
 }
 
 /** Add/edit a shared flat expense: who paid (one or more people) and how it splits. */
-export function SharedExpenseForm({ id, groupId, members, initial }: Props) {
+export function SharedExpenseForm({ id, groupId, members, initial, template }: Props) {
   const me = useUser().id
   const navigate = useNavigate()
   const save = useSaveTransaction()
@@ -106,6 +109,7 @@ export function SharedExpenseForm({ id, groupId, members, initial }: Props) {
       toast.error(friendlyError(err))
       return
     }
+    if (template) return template.onSubmit(payload)
     save.mutate(payload, {
       onSuccess: () => {
         toast.success(id ? 'Shared expense updated' : 'Shared expense added')
@@ -124,7 +128,7 @@ export function SharedExpenseForm({ id, groupId, members, initial }: Props) {
           <FieldLabel htmlFor="shared-amount">Total amount</FieldLabel>
           <AmountInput
             id="shared-amount"
-            autoFocus={!id}
+            autoFocus={!id && !template}
             value={v.amountText}
             onValueChange={(text) => set('amountText', text)}
             aria-invalid={!!show('amount')}
@@ -316,17 +320,19 @@ export function SharedExpenseForm({ id, groupId, members, initial }: Props) {
       </FieldSet>
 
       <FieldGroup>
-        <Field data-invalid={!!show('date')}>
-          <FieldLabel htmlFor="shared-date">Date</FieldLabel>
-          <Input
-            id="shared-date"
-            type="date"
-            value={v.date}
-            onChange={(e) => set('date', e.target.value)}
-            aria-invalid={!!show('date')}
-          />
-          <FieldError>{show('date')}</FieldError>
-        </Field>
+        {!template && (
+          <Field data-invalid={!!show('date')}>
+            <FieldLabel htmlFor="shared-date">Date</FieldLabel>
+            <Input
+              id="shared-date"
+              type="date"
+              value={v.date}
+              onChange={(e) => set('date', e.target.value)}
+              aria-invalid={!!show('date')}
+            />
+            <FieldError>{show('date')}</FieldError>
+          </Field>
+        )}
 
         <Field>
           <FieldLabel htmlFor="shared-notes">Notes (optional)</FieldLabel>
@@ -335,11 +341,11 @@ export function SharedExpenseForm({ id, groupId, members, initial }: Props) {
       </FieldGroup>
 
       <div className="flex flex-col gap-2">
-        <Button type="submit" size="lg" disabled={save.isPending || !balanced}>
-          {save.isPending && <Spinner data-icon="inline-start" />}
-          {id ? 'Save changes' : 'Add shared expense'}
+        <Button type="submit" size="lg" disabled={(template ? template.pending : save.isPending) || !balanced}>
+          {(template ? template.pending : save.isPending) && <Spinner data-icon="inline-start" />}
+          {template ? template.submitLabel : id ? 'Save changes' : 'Add shared expense'}
         </Button>
-        {id && <DeleteTransactionButton id={id} />}
+        {id && !template && <DeleteTransactionButton id={id} />}
       </div>
     </form>
   )

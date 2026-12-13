@@ -22,6 +22,9 @@ import { Route as AppSettingsGroupRouteImport } from './routes/_app/settings/gro
 import { Route as AppSettingsUpiRouteImport } from './routes/_app/settings/upi'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsIdRouteImport } from './routes/_app/transactions/$id'
+import { Route as AppSettingsRecurringIndexRouteImport } from './routes/_app/settings/recurring/index'
+import { Route as AppSettingsRecurringIdRouteImport } from './routes/_app/settings/recurring/$id'
+import { Route as AppSettingsRecurringNewRouteImport } from './routes/_app/settings/recurring/new'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -87,6 +90,22 @@ const AppTransactionsIdRoute = AppTransactionsIdRouteImport.update({
   path: '/transactions/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRecurringIndexRoute =
+  AppSettingsRecurringIndexRouteImport.update({
+    id: '/settings/recurring/',
+    path: '/settings/recurring/',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppSettingsRecurringIdRoute = AppSettingsRecurringIdRouteImport.update({
+  id: '/settings/recurring/$id',
+  path: '/settings/recurring/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRecurringNewRoute = AppSettingsRecurringNewRouteImport.update({
+  id: '/settings/recurring/new',
+  path: '/settings/recurring/new',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
@@ -101,6 +120,9 @@ export interface FileRoutesByFullPath {
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
+  '/settings/recurring/$id': typeof AppSettingsRecurringIdRoute
+  '/settings/recurring/new': typeof AppSettingsRecurringNewRoute
+  '/settings/recurring/': typeof AppSettingsRecurringIndexRoute
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
@@ -115,6 +137,9 @@ export interface FileRoutesByTo {
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
+  '/settings/recurring/$id': typeof AppSettingsRecurringIdRoute
+  '/settings/recurring/new': typeof AppSettingsRecurringNewRoute
+  '/settings/recurring': typeof AppSettingsRecurringIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,6 +156,9 @@ export interface FileRoutesById {
   '/_app/transactions/$id': typeof AppTransactionsIdRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
+  '/_app/settings/recurring/$id': typeof AppSettingsRecurringIdRoute
+  '/_app/settings/recurring/new': typeof AppSettingsRecurringNewRoute
+  '/_app/settings/recurring/': typeof AppSettingsRecurringIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -147,6 +175,9 @@ export interface FileRouteTypes {
     | '/transactions/$id'
     | '/settings/'
     | '/transactions/'
+    | '/settings/recurring/$id'
+    | '/settings/recurring/new'
+    | '/settings/recurring/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
@@ -161,6 +192,9 @@ export interface FileRouteTypes {
     | '/transactions/$id'
     | '/settings'
     | '/transactions'
+    | '/settings/recurring/$id'
+    | '/settings/recurring/new'
+    | '/settings/recurring'
   id:
     | '__root__'
     | '/_app'
@@ -176,6 +210,9 @@ export interface FileRouteTypes {
     | '/_app/transactions/$id'
     | '/_app/settings/'
     | '/_app/transactions/'
+    | '/_app/settings/recurring/$id'
+    | '/_app/settings/recurring/new'
+    | '/_app/settings/recurring/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -276,6 +313,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppTransactionsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/recurring/': {
+      id: '/_app/settings/recurring/'
+      path: '/settings/recurring'
+      fullPath: '/settings/recurring/'
+      preLoaderRoute: typeof AppSettingsRecurringIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/recurring/$id': {
+      id: '/_app/settings/recurring/$id'
+      path: '/settings/recurring/$id'
+      fullPath: '/settings/recurring/$id'
+      preLoaderRoute: typeof AppSettingsRecurringIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings/recurring/new': {
+      id: '/_app/settings/recurring/new'
+      path: '/settings/recurring/new'
+      fullPath: '/settings/recurring/new'
+      preLoaderRoute: typeof AppSettingsRecurringNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -291,6 +349,9 @@ interface AppRouteChildren {
   AppTransactionsIdRoute: typeof AppTransactionsIdRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
+  AppSettingsRecurringIdRoute: typeof AppSettingsRecurringIdRoute
+  AppSettingsRecurringNewRoute: typeof AppSettingsRecurringNewRoute
+  AppSettingsRecurringIndexRoute: typeof AppSettingsRecurringIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -305,6 +366,9 @@ const AppRouteChildren: AppRouteChildren = {
   AppTransactionsIdRoute: AppTransactionsIdRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,
+  AppSettingsRecurringIdRoute: AppSettingsRecurringIdRoute,
+  AppSettingsRecurringNewRoute: AppSettingsRecurringNewRoute,
+  AppSettingsRecurringIndexRoute: AppSettingsRecurringIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

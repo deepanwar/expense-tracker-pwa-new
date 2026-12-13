@@ -34,7 +34,7 @@ A working reference for the applied schema ([supabase/migrations/0001_init.sql](
 | Group | `insert` into `groups` (creator becomes a member automatically) |
 | Add flatmate | `rpc('add_group_member', { gid, member_email })` |
 | Recurring rule | normal insert/update on `recurring_rules`; set `next_run_on = start_on` |
-| Generate due recurring | `rpc('run_due_recurring')` on app open |
+| Generate due recurring | `rpc('run_due_recurring', { p_today: todayISO() })` on app open (only my own rules run) |
 | Profile (UPI) | `from('profiles').update(...).eq('id', me)` |
 
 ## `save_transaction` payload
@@ -131,7 +131,7 @@ This project does **not** auto-grant new `public` tables to the API roles. RLS p
 
 Fix these with additive migrations at the phase noted. Record each fix in [DECISIONS.md](DECISIONS.md).
 
-1. **`run_due_recurring` breaks for the flatmate (fix before Phase 6).** It runs as the caller and loops over every visible due rule, including group rules created by the other user. If that rule's template has the creator's `account_id` on a payer row, `save_transaction` raises "You can only choose your own account". There is no exception handling, so the whole call fails on every app open for that user. Fix in a new migration: only process rules where `created_by = auth.uid()`, or catch the error per rule.
+1. ~~**`run_due_recurring` breaks for the flatmate.**~~ Fixed in `0003_run_due_recurring_fix.sql`: it only runs the caller's own rules, skips a failing rule with a warning (retried next time), takes the caller's local date, and counts dates from `start_on` so monthly rules don't drift.
 2. **Payers/splits are directly writable (fix before adding more users).** `payers_all` and `splits_all` allow insert/update/delete for anyone who can see the transaction, which bypasses the `save_transaction` total checks. Fine for two trusted users. Later: make them select-only and keep all writes in the RPC (it is `security invoker`, so it would need `security definer` with explicit checks).
 3. **Income `account_id` ownership is not checked.** The payer trigger covers payer rows, but nothing checks that `transactions.account_id` belongs to the creator. Low risk (account IDs of others are not visible). Add a trigger alongside fix 2.
 4. **Editing a soft-deleted transaction id** fails with a primary-key error, because the update skips deleted rows and the insert reuses the id. The UI must not offer edit on deleted rows.

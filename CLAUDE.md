@@ -85,7 +85,7 @@ Settlements are a separate table, so they never appear in spending reports.
 ### RPC functions (call with `supabase.rpc`)
 - `save_transaction(p jsonb) → uuid`: **the only way to create or edit expenses, income and loans.** Writes the transaction, payers and splits in one transaction. Rejects totals that don't match, participants outside the group, and choosing an account for another user. Pass `id` to edit. Keeps the other user's chosen account when they edit a shared bill.
 - `add_group_member(gid uuid, member_email text)`: the flatmate must have signed in once first
-- `run_due_recurring() → int`: call on app open. It is idempotent (SKIP LOCKED + unique `(recurring_rule_id, txn_date)`).
+- `run_due_recurring(p_today date) → int`: call on app open with the local date. It is idempotent (SKIP LOCKED + unique `(recurring_rule_id, txn_date)`) and runs only the caller's own rules (migration 0003).
 
 Payload example (₹1,200 groceries, I paid by card, split equally):
 ```json

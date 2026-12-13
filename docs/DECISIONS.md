@@ -102,3 +102,14 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 - Payments are listed on `/settle`; tapping one offers a soft delete.
 **Why:** Matches the CLAUDE.md UPI flow, keeps account balances right, and keeps loans and settlements out of spending.
 
+## D21: Recurring rules (2026-12-13)
+**Decision:**
+- Migration 0003 replaces `run_due_recurring()` with `run_due_recurring(p_today date)`: only the creator's rules run, each rule runs in its own sub-transaction (a failure is skipped and retried next time), the date comes from the app (IST) clamped to server date + 1, and occurrence k is `start_on + k * interval` so the 31st doesn't drift to the 28th.
+- The rule editor reuses the Expense / Shared / Income forms in "template mode" (no date field, no delete, payload handed back instead of saved). The rule name is the transaction description.
+- A new rule starts at `start_on`, so a past start date backfills on save. Editing the schedule restarts it from today (no backfill of the new schedule). Resuming a paused rule also restarts from today, skipping dates missed while paused. Template-only edits apply to future runs.
+- Monthly rules default to the 1st (today if it is the 1st, else next month's 1st).
+- The rules list shows only my rules; the flatmate edits their own.
+- Deleting a rule is a hard delete (it is configuration, not money); past transactions keep their data (`recurring_rule_id` becomes NULL). Deleted occurrences are not recreated.
+- The app calls the RPC once per app open per user and toasts when it added something.
+**Why:** Fixes the known flatmate failure, avoids surprise backfills after edits, and keeps one form per transaction type.
+

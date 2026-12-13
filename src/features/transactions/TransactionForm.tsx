@@ -19,16 +19,19 @@ import { DeleteTransactionButton } from './DeleteTransactionButton'
 import { useSaveTransaction } from './hooks'
 import type { PersonalTxnValues } from './formValues'
 import { buildPersonalPayload } from './payload'
+import type { TemplateMode } from './templateMode'
 
 type Props = {
   /** Set when editing an existing transaction. */
   id?: string
   /** Fixed per form; the Add page switches forms instead. */
   initial: PersonalTxnValues
+  /** Set when the form edits a recurring rule's template. */
+  template?: TemplateMode
 }
 
 /** Add/edit form for a personal expense or income. Saves through save_transaction. */
-export function TransactionForm({ id, initial }: Props) {
+export function TransactionForm({ id, initial, template }: Props) {
   const user = useUser()
   const navigate = useNavigate()
   const save = useSaveTransaction()
@@ -72,6 +75,7 @@ export function TransactionForm({ id, initial }: Props) {
       date,
       notes,
     })
+    if (template) return template.onSubmit(payload)
     save.mutate(payload, {
       onSuccess: () => {
         toast.success(id ? 'Transaction updated' : type === 'income' ? 'Income added' : 'Expense added')
@@ -90,7 +94,7 @@ export function TransactionForm({ id, initial }: Props) {
           <FieldLabel htmlFor="txn-amount">Amount</FieldLabel>
           <AmountInput
             id="txn-amount"
-            autoFocus={!id}
+            autoFocus={!id && !template}
             value={amountText}
             onValueChange={(text, paise) => {
               setAmountText(text)
@@ -134,17 +138,19 @@ export function TransactionForm({ id, initial }: Props) {
           <FieldError>{show('accountId')}</FieldError>
         </Field>
 
-        <Field data-invalid={!!show('date')}>
-          <FieldLabel htmlFor="txn-date">Date</FieldLabel>
-          <Input
-            id="txn-date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            aria-invalid={!!show('date')}
-          />
-          <FieldError>{show('date')}</FieldError>
-        </Field>
+        {!template && (
+          <Field data-invalid={!!show('date')}>
+            <FieldLabel htmlFor="txn-date">Date</FieldLabel>
+            <Input
+              id="txn-date"
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              aria-invalid={!!show('date')}
+            />
+            <FieldError>{show('date')}</FieldError>
+          </Field>
+        )}
 
         <Field>
           <FieldLabel htmlFor="txn-notes">Notes (optional)</FieldLabel>
@@ -153,11 +159,11 @@ export function TransactionForm({ id, initial }: Props) {
       </FieldGroup>
 
       <div className="flex flex-col gap-2">
-        <Button type="submit" size="lg" disabled={save.isPending}>
-          {save.isPending && <Spinner data-icon="inline-start" />}
-          {id ? 'Save changes' : type === 'income' ? 'Add income' : 'Add expense'}
+        <Button type="submit" size="lg" disabled={template ? template.pending : save.isPending}>
+          {(template ? template.pending : save.isPending) && <Spinner data-icon="inline-start" />}
+          {template ? template.submitLabel : id ? 'Save changes' : type === 'income' ? 'Add income' : 'Add expense'}
         </Button>
-        {id && <DeleteTransactionButton id={id} />}
+        {id && !template && <DeleteTransactionButton id={id} />}
       </div>
     </form>
   )

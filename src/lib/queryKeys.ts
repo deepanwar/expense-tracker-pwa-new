@@ -14,6 +14,8 @@ export const qk = {
   transaction: (id: string) => ['transactions', 'detail', id] as const,
   memberBalancesRoot: ['memberBalances'] as const,
   settlementsRoot: ['settlements'] as const,
+  recurringRoot: ['recurring'] as const,
+  recurringRule: (id: string) => ['recurring', 'detail', id] as const,
   spendingRoot: ['spending'] as const,
 }
 
