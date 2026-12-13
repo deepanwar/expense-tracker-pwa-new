@@ -42,10 +42,11 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 **Why:** With NULL, loans form a separate `member_balances` row, and a settlement recorded against the flat would not cancel them.
 **Revisit when:** loans with people outside any group are supported.
 
-## D9: Hand-written DB types until the Supabase CLI is logged in (2026-12-13)
+## D9: Hand-written DB types until the Supabase CLI is logged in (2026-12-13) — resolved
 **Decision:** `src/lib/database.types.ts` is written by hand from `0001_init.sql`, in the CLI's generated shape. `Relationships` are empty.
 **Why:** `supabase gen types --project-id` needs `pnpm exec supabase login` (a personal access token), which was not set up yet.
 **Revisit when:** the CLI is logged in. Run `pnpm gen:types` and delete this workaround. Needed before using embedded selects such as `*, categories(name)`.
+**Resolved (2026-12-13):** types are now generated. The hand-written file had wrongly listed `opening_balance` on `account_balances`.
 
 ## D10: PKCE OAuth flow (2026-12-13)
 **Decision:** The Supabase client uses `flowType: 'pkce'`. Google redirects back to `/?code=...`, and supabase-js exchanges the code on load (`detectSessionInUrl`).
@@ -63,3 +64,7 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 **Decision:** shadcn/ui CLI 4.x, Radix base (`radix-nova` preset: lucide icons, Geist font), neutral base color with a teal `--primary`. Adds `@/` path alias (tsconfig + Vite). Uses the `cn` package (shadcn's replacement for clsx + tailwind-merge). oxlint's `only-export-components` rule is off for `src/components/ui/**` (generated files export variants).
 **Why:** User choice. Accessible Radix primitives, code lives in the repo, matches Tailwind v4. Supersedes the "no component library" part of D4.
 **Alternatives:** Base UI base (`-b base`): newer, fewer examples.
+
+## D14: Explicit least-privilege GRANTs (2026-12-13)
+**Decision:** Grant table, view and function privileges to `authenticated` only, per table, in migrations (`0002_grants.sql`). No `DELETE` where the app soft-deletes or archives; `anon` gets nothing; RPC `EXECUTE` revoked from `public`/`anon`.
+**Why:** The project does not auto-expose new tables to the Data API, so `0001` left every table at `42501`. Explicit grants are a second layer behind RLS.

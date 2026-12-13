@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen:types": "supabase gen types typescript --project-id pnbdytimkrqkbeasaduj --schema public > src/lib/database.types.ts"
+    "gen:types": "supabase gen types typescript --remote=pnbdytimkrqkbeasaduj --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

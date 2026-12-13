@@ -4,8 +4,10 @@ import type { QueryClient } from '@tanstack/react-query'
 // whole family can be invalidated with qk.<family>Root.
 export const qk = {
   profile: (userId: string) => ['profile', userId] as const,
-  transactionsRoot: ['transactions'] as const,
+  /** Accounts with balances (account_balances view). */
   accountBalancesRoot: ['accountBalances'] as const,
+  categoriesRoot: ['categories'] as const,
+  transactionsRoot: ['transactions'] as const,
   memberBalancesRoot: ['memberBalances'] as const,
   spendingRoot: ['spending'] as const,
 }

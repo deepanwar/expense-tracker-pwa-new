@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatINR, parseRupees, splitEqual, sumPaise, toRupeeString } from './money'
+import { formatINR, paiseToInput, parseRupees, splitEqual, sumPaise, toRupeeString } from './money'
 
 describe('parseRupees', () => {
   it.each([
@@ -41,6 +41,20 @@ describe('toRupeeString', () => {
   it('gives a plain 2dp string', () => {
     expect(toRupeeString(123450)).toBe('1234.50')
     expect(toRupeeString(7)).toBe('0.07')
+  })
+})
+
+describe('paiseToInput', () => {
+  it('round-trips through parseRupees', () => {
+    for (const paise of [1, 50, 100, 123450, 120000, 99999999]) {
+      expect(parseRupees(paiseToInput(paise))).toBe(paise)
+    }
+  })
+
+  it('drops .00, the sign, and shows 0 as empty', () => {
+    expect(paiseToInput(120000)).toBe('1200')
+    expect(paiseToInput(-5050)).toBe('50.50')
+    expect(paiseToInput(0)).toBe('')
   })
 })
 

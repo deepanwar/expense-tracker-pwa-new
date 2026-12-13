@@ -1,3 +1,28 @@
-export function PageHeader({ title }: { title: string }) {
-  return <h1 className="mb-4 text-2xl font-semibold">{title}</h1>
+import { ChevronLeftIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
+import { Button } from '@/components/ui/button'
+
+type PageHeaderProps = {
+  title: string
+  /** Shows a back button linking here. */
+  backTo?: string
+  /** Right-aligned slot, e.g. an "Add" button. */
+  action?: ReactNode
+}
+
+export function PageHeader({ title, backTo, action }: PageHeaderProps) {
+  return (
+    <header className="mb-4 flex min-h-10 items-center gap-1">
+      {backTo && (
+        <Button asChild variant="ghost" size="icon" className="-ml-2">
+          <Link to={backTo} aria-label="Back">
+            <ChevronLeftIcon className="size-5" />
+          </Link>
+        </Button>
+      )}
+      <h1 className="flex-1 truncate text-2xl font-semibold">{title}</h1>
+      {action}
+    </header>
+  )
 }

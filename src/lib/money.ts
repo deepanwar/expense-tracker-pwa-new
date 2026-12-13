@@ -39,6 +39,12 @@ export function toRupeeString(paise: Paise): string {
   return `${sign}${Math.trunc(abs / 100)}.${String(abs % 100).padStart(2, '0')}`
 }
 
+/** Paise as editable input text: 123450 -> "1234.50", 120000 -> "1200", 0 -> "". Sign is dropped. */
+export function paiseToInput(paise: Paise): string {
+  if (paise === 0) return ''
+  return toRupeeString(Math.abs(paise)).replace(/\.00$/, '')
+}
+
 export function sumPaise(values: readonly Paise[]): Paise {
   return values.reduce((a, b) => a + b, 0)
 }

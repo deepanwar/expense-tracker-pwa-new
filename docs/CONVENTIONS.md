@@ -48,6 +48,9 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 - **Accounts:** only ever set `account_id` on the current user's own payer row or settlement side.
 - Every list query filters `deleted_at is null` where the table has that column.
 - Throw on Supabase errors in `api.ts` (`if (error) throw error`) so TanStack Query surfaces them.
+- Show errors with `friendlyError(err)` from `@/lib/errors` (maps unique-violation `23505` etc. to plain text).
+- View rows are typed as all-nullable; map them to a non-null app type in `api.ts` (see `listAccounts`).
+- Pure logic that needs unit tests goes in a file with no Supabase import (e.g. `features/categories/utils.ts`), so tests don't need env vars.
 
 ## TanStack Query
 
@@ -59,9 +62,9 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 
 - Generate DB types; do not hand-write table types:
   ```sh
-  pnpm exec supabase gen types typescript --project-id pnbdytimkrqkbeasaduj > src/lib/database.types.ts
+  pnpm exec supabase gen types typescript --remote=pnbdytimkrqkbeasaduj --schema public > src/lib/database.types.ts
   ```
-  This is `pnpm gen:types`. It needs `pnpm exec supabase login` once. Rerun after every migration. Until then the file is hand-written (D9).
+  This is `pnpm gen:types` (the CLI is logged in and linked). Rerun after every migration. Never edit the file by hand.
 - The `save_transaction` payload has a hand-written type in `features/transactions/payload.ts` (the RPC takes `jsonb`, so the generated type is just `Json`).
 
 ## Auth
@@ -80,13 +83,15 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 ### shadcn/ui
 - Config: `components.json` (style `radix-nova`, base color neutral, CSS variables, lucide icons). Theme tokens live in `src/index.css`; the brand `--primary` is teal to match the PWA `theme_color`.
 - **Use shadcn components first.** Before writing a custom control, check `src/components/ui/`. If the one you need is missing, add it: `pnpm dlx shadcn@latest add <name>`. Don't hand-copy component code from the website.
-- Installed: button, card, input, label, field, select, checkbox, toggle, toggle-group, tabs, dialog, drawer, alert-dialog, sheet, sonner, skeleton, separator, avatar, badge, spinner, empty.
+- Installed: button, card, input, input-group, textarea, label, field, select, checkbox, switch, toggle, toggle-group, tabs, dialog, drawer, alert-dialog, sheet, sonner, skeleton, separator, avatar, badge, spinner, empty, item.
 - Files in `src/components/ui/` are generated. Edit them only for app-wide changes (they are ours to own), and keep edits small so a re-add with `--overwrite` is easy to diff.
 - Import with the `@/` alias: `import { Button } from '@/components/ui/button'`. Class merging: `cn()` from `@/lib/utils`.
 - Use theme tokens (`bg-background`, `text-muted-foreground`, `text-primary`, `text-destructive`, `border`), not raw palette colors (`slate-500`, `red-600`). This keeps dark mode possible later.
 - Icons: `lucide-react` (`XxxIcon` names).
 - Patterns:
-  - Forms: `Field`, `FieldLabel`, `FieldError` + `Input`/`Select`. Amount fields wrap `Input` in `AmountInput`.
+  - Forms: `Field`, `FieldLabel`, `FieldError` + `Input`/`Select`. Show field errors only after the first submit. Amounts use `AmountInput` (`value` text + `onValueChange(text, paise)`; seed with `paiseToInput`).
+  - Create/edit forms live in a `Drawer` (`XxxFormDrawer`); the inner form is keyed by the record id so its state resets. The page keeps `{ open, record? }` state.
+  - Lists: `ItemGroup` + `Item` (tappable rows use `asChild` with a `<button>` or `<Link>`). Tap targets ≥ 44px: inputs and primary buttons get `h-11`.
   - Mobile bottom sheets (add form, pickers): `Drawer`. Destructive confirms (delete): `AlertDialog`.
   - Feedback after saves and errors: `toast()` from `sonner` (the `<Toaster>` is mounted in `main.tsx`).
   - Loading: `Skeleton` for content, `Spinner` inside buttons. Empty lists: `Empty`.
@@ -111,8 +116,11 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 
 ## Migrations
 
+- Apply with `pnpm exec supabase db push --remote` (without `--remote`, CLI v3 targets a local Docker stack). Dry-run first with `--dry-run`.
+- Never apply SQL through the dashboard SQL Editor; the CLI's migration history would not know about it.
 - New schema changes go in a new file `supabase/migrations/000N_<name>.sql`. Never edit an applied migration.
 - Changes must be additive (new columns, functions, policies). Do not reshape existing data.
+- Every new table, view or function needs its `GRANT ... TO authenticated` in the same migration (no auto-grants on this project; see DATABASE.md#privileges-grants). Never grant to `anon`.
 - After applying: regenerate types, then update [DATABASE.md](DATABASE.md).
 
 ## Git

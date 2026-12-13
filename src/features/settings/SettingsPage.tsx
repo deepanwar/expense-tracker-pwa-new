@@ -1,13 +1,20 @@
-import { LogOutIcon } from 'lucide-react'
+import { ChevronRightIcon, LandmarkIcon, LogOutIcon, TagIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { signOut } from '@/auth/useSession'
 import { PageHeader } from '@/components/PageHeader'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useMyProfile } from '@/features/profile/hooks'
+
+const links = [
+  { to: '/settings/accounts', title: 'Accounts', description: 'Bank, cash, cards and wallets', icon: LandmarkIcon },
+  { to: '/settings/categories', title: 'Categories', description: 'Defaults and your own', icon: TagIcon },
+]
 
 function initials(name: string) {
   return name
@@ -49,6 +56,25 @@ export function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+
+      <ItemGroup className="gap-2">
+        {links.map(({ to, title, description, icon: Icon }) => (
+          <Item key={to} variant="outline" asChild>
+            <Link to={to}>
+              <ItemMedia variant="icon" className="size-10 rounded-full bg-muted">
+                <Icon className="size-5" />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle>{title}</ItemTitle>
+                <ItemDescription>{description}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <ChevronRightIcon className="size-4 text-muted-foreground" />
+              </ItemActions>
+            </Link>
+          </Item>
+        ))}
+      </ItemGroup>
 
       <Button
         variant="destructive"

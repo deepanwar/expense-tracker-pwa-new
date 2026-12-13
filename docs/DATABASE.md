@@ -100,7 +100,7 @@ Loans between the flatmates carry the flat `group_id` (see D8 in [DECISIONS.md](
 
 | View | Columns | Use |
 |---|---|---|
-| `account_balances` | `account_id, user_id, name, type, is_archived, opening_balance, balance` | Accounts screen, account pickers |
+| `account_balances` | `account_id, user_id, name, type, is_archived, balance` (no `opening_balance`; read it from `accounts`) | Accounts screen, account pickers |
 | `member_balances` | `group_id, user_id, net` | Home balance card. `net > 0`: others owe this user. Rows with `group_id` NULL are loans outside a group (and net-zero personal expenses). |
 | `spending_by_category` | `user_id, month, category_id, is_shared, spent` | Reports. `spent` is the user's share. Filter by `user_id = me`. |
 
@@ -121,11 +121,17 @@ All views are `security_invoker`, so RLS applies. Always filter `member_balances
 - Settlements: ones I am in, or in my groups.
 - Recurring rules: mine, plus rules in my groups.
 
+## Privileges (GRANTs)
+
+This project does **not** auto-grant new `public` tables to the API roles. RLS policies only filter rows; the `authenticated` role also needs the table privilege, or every call fails with `42501 permission denied for table ...`. [0002_grants.sql](../supabase/migrations/0002_grants.sql) grants least privilege: no `anon` access, no `DELETE` on soft-deleted or archived tables, and `EXECUTE` on the RPCs and the RLS helper functions.
+
+**Every new table, view or function needs its GRANT in the same migration.**
+
 ## Known issues
 
 Fix these with additive migrations at the phase noted. Record each fix in [DECISIONS.md](DECISIONS.md).
 
-1. **`run_due_recurring` breaks for the flatmate (fix before Phase 6).** It runs as the caller and loops over every visible due rule, including group rules created by the other user. If that rule's template has the creator's `account_id` on a payer row, `save_transaction` raises "You can only choose your own account". There is no exception handling, so the whole call fails on every app open for that user. Fix: in `0002`, only process rules where `created_by = auth.uid()`, or catch the error per rule.
+1. **`run_due_recurring` breaks for the flatmate (fix before Phase 6).** It runs as the caller and loops over every visible due rule, including group rules created by the other user. If that rule's template has the creator's `account_id` on a payer row, `save_transaction` raises "You can only choose your own account". There is no exception handling, so the whole call fails on every app open for that user. Fix in a new migration: only process rules where `created_by = auth.uid()`, or catch the error per rule.
 2. **Payers/splits are directly writable (fix before adding more users).** `payers_all` and `splits_all` allow insert/update/delete for anyone who can see the transaction, which bypasses the `save_transaction` total checks. Fine for two trusted users. Later: make them select-only and keep all writes in the RPC (it is `security invoker`, so it would need `security definer` with explicit checks).
 3. **Income `account_id` ownership is not checked.** The payer trigger covers payer rows, but nothing checks that `transactions.account_id` belongs to the creator. Low risk (account IDs of others are not visible). Add a trigger alongside fix 2.
 4. **Editing a soft-deleted transaction id** fails with a primary-key error, because the update skips deleted rows and the insert reuses the id. The UI must not offer edit on deleted rows.

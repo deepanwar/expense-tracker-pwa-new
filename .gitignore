@@ -31,3 +31,7 @@ npm-debug.log*
 # pnpm only (D12): never commit npm or yarn lockfiles
 package-lock.json
 yarn.lock
+
+# Locally installed agent skills (not part of the app)
+.agents/
+skills-lock.json

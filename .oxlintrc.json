@@ -23,5 +23,9 @@
         "react/only-export-components": "off"
       }
     }
+  ],
+  "ignorePatterns": [
+    ".agents/**",
+    "dist/**"
   ]
 }

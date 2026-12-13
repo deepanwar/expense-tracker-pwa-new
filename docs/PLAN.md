@@ -9,7 +9,7 @@ The single source of truth for what is done and what is next.
 - Record any non-obvious choice in [DECISIONS.md](DECISIONS.md).
 - Add one line to the session log at the bottom at the end of each working session.
 
-**Status:** Phase 1 code done; waiting on manual sign-in and install checks. Phase 0 has one task deferred (flatmate test user).
+**Status:** Phase 2 code done on branch `phase-2-accounts-categories`; waiting on manual checks. Phase 1 manual checks and the Phase 0 flatmate test user are still open.
 
 ---
 
@@ -29,8 +29,7 @@ The single source of truth for what is done and what is next.
 - [x] Add dependencies: `@supabase/supabase-js`, `@tanstack/react-query`, `react-router-dom`, `tailwindcss` (v4, `@tailwindcss/vite`), `vite-plugin-pwa`
 - [x] Add dev dependencies: `vitest`, `@testing-library/react`, `jsdom`, `supabase` (CLI)
 - [x] `src/lib/supabase.ts`: typed client from env vars
-- [x] `src/lib/database.types.ts`: hand-written from the migration for now (D9)
-- [ ] Run `pnpm exec supabase login`, then `pnpm gen:types` to replace the hand-written types
+- [x] `src/lib/database.types.ts`: generated from the live project with `pnpm gen:types` (D9 resolved)
 - [x] `src/lib/money.ts` + `money.test.ts`: `parseRupees`, `formatINR`, `toRupeeString`, `splitEqual`, `sumPaise`
 - [x] `src/auth/AuthProvider.tsx`: session state via `getSession` + `onAuthStateChange`
 - [x] `src/auth/RequireAuth.tsx`: route guard that redirects to `/login`
@@ -46,13 +45,18 @@ The single source of truth for what is done and what is next.
 
 ## Phase 2: Accounts + categories
 
-- [ ] `useAccounts()` reads `account_balances` (balance) and joins with `accounts` as needed
-- [ ] Accounts screen: list with balances, create/edit (name, type, opening balance), archive (no delete)
-- [ ] `useCategories(kind)`: system + own + flatmate's categories
-- [ ] Categories screen: system categories read-only; own categories create/edit/archive; icon + color
-- [ ] `AmountInput` component (wraps shadcn `Input`, `inputMode="decimal"`, ₹ prefix): parses to paise with `parseRupees`, never a float
+- [x] `useAccounts()` reads `account_balances` (it already has name, type, opening balance, archived); `useSaveAccount()`
+- [x] Accounts screen (`/settings/accounts`): net balance card, list with balances, create/edit drawer (name, type, opening balance, "amount I owe" switch for negative openings), archive (no delete), archived section
+- [x] `useCategories()` (all visible, for lookups), `useCategoryMap()`, `useCategoryOptions(kind)` (picker: mine first, then system; no archived, no flatmate's)
+- [x] Categories screen (`/settings/categories`): Expense/Income tabs, "Yours" editable + "Defaults" read-only, create/edit drawer with emoji + color presets, archive
+- [x] `AmountInput` component (shadcn `InputGroup`, `inputMode="decimal"`, ₹ prefix): reports text + paise via `parseRupees`, never a float
 
 **Done when:** a new card account shows its opening balance, and a custom category appears in the picker.
+
+- [x] `pnpm test` (31), `pnpm build`, `pnpm lint` pass
+- [x] Apply [0002_grants.sql](../supabase/migrations/0002_grants.sql) (fixes `42501 permission denied` on every table)
+- [ ] Manual: add a bank account and a credit card with dues; balances and net total are right; edit and archive work; a duplicate name shows "That name is already in use."
+- [ ] Manual: add an expense category; it shows under "Yours"; archive hides it from `useCategoryOptions` (checked in Phase 3 picker)
 
 ## Phase 3: Personal transactions + list
 
@@ -93,7 +97,7 @@ The single source of truth for what is done and what is next.
 
 ## Phase 6: Recurring transactions
 
-- [ ] **First:** migration `0002` to fix the `run_due_recurring` issue (see [DATABASE.md](DATABASE.md#known-issues))
+- [ ] **First:** a new migration to fix the `run_due_recurring` issue (see [DATABASE.md](DATABASE.md#known-issues))
 - [ ] Recurring rule form: reuses the transaction form to build `template`, then frequency, interval, start date (monthly rules default to the 1st), optional end date
 - [ ] Rules list: pause/resume (`is_active`), edit, show next run date
 - [ ] Call `run_due_recurring()` once per app open after login; invalidate queries if it returns > 0
@@ -119,6 +123,9 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: CLI linked. Marked 0001 as applied in remote history (`migration repair`), pushed 0002, verified grants with `has_table_privilege`. Switched to generated types, which caught `account_balances` having no `opening_balance` column; `listAccounts` now reads it from `accounts`.
+- 2026-12-13: Found missing GRANTs (`42501` on `profiles`); wrote `0002_grants.sql` (D14).
+- 2026-12-13: Initial commit on `main`. Phase 2 built on branch `phase-2-accounts-categories` (accounts + categories screens, AmountInput). Next: manual checks, then Phase 3.
 - 2026-12-13: Set up shadcn/ui (D13); existing screens moved to its components.
 - 2026-12-13: Switched to pnpm only (D12).
 - 2026-12-13: Phase 1 code done (scaffold, auth, shell, PWA, money utils with 26 tests). Next: manual login check, then Phase 2.
