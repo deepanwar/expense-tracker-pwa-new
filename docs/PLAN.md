@@ -119,12 +119,17 @@ The single source of truth for what is done and what is next.
 
 ## Phase 7: Reports, filters, export
 
-- [ ] Reports screen: month picker, spend by category from `spending_by_category`, personal/shared/all toggle (chart library chosen then; log it in DECISIONS)
-- [ ] Month total and comparison with the previous month
-- [ ] Transaction filters: date range, type, account, category, text search on the description
-- [ ] CSV export: transactions (with my share and what I paid) and settlements, generated client-side
+- [x] Reports screen: month picker, spend by category from `spending_by_category`, personal/shared/all toggle (chart library chosen then; log it in DECISIONS)
+- [x] Month total and comparison with the previous month
+- [x] Transaction filters: date range, type, account, category, text search on the description
+- [x] CSV export: transactions (with my share and what I paid) and settlements, generated client-side
 
 **Done when:** the report totals match the transaction list for the same month and filter, and the CSV opens cleanly in a spreadsheet.
+
+- [x] `pnpm test`, `pnpm build`, `pnpm lint` pass
+- [ ] Manual: tap a category in Reports; the Activity list for that month and category adds up to the same amount
+- [ ] Manual: the account filter returns both expenses paid from the account and income into it (its query uses PostgREST embedded-null filtering, not yet run against the live API)
+- [ ] Manual: both CSVs open cleanly in Excel / Google Sheets
 
 ## After the MVP (not now)
 
@@ -136,6 +141,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: Phase 7 code on branch `phase-7-reports`: Reports (month picker, my-share total vs last month, ranked category bars, All/Personal/Shared), Activity search + filters in the URL, CSV export of transactions and settlements. Next: manual checks, deploy, the real ₹1 UPI test.
 - 2026-12-13: Phase 6 code on branch `phase-6-recurring`: migration 0003 applied (own rules only, local date, per-rule errors, no month drift), Settings → Recurring list with pause/resume, rule editor reusing the transaction forms, run on app open. Next: manual backfill check, then Phase 7.
 - 2026-12-13: Phase 5 code on branch `phase-5-balances-settle`: home balance card, loans (Add → Loan), UPI settings, settle-up page (Android intent / chooser / QR, iOS QR first, confirm before recording), manual payments, payment history. Next: deploy to HTTPS, then the real ₹1 test.
 - 2026-12-13: Phase 4 code on branch `phase-4-shared-expenses`: flat group screen, shared expense form (single/multiple payers, equal/exact split, live remaining), shared edit, "Rahul paid ₹X · you owe ₹Y" list lines. Manual checks wait on the flatmate test user.

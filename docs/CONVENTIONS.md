@@ -88,6 +88,7 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 - Params: `$id` segments, e.g. `_app/transactions/$id.tsx`; read with `Route.useParams()`.
 - URL state (filters, tabs worth sharing): `validateSearch` on the route, read with `Route.useSearch()`, update with `navigate({ search })`. Don't parse `window.location` by hand.
 - Data: components use TanStack Query hooks. Optionally preload in a route `loader` with `context.queryClient.ensureQueryData(...)` using the same query key.
+- Activity filters and the Reports month/scope are URL search params, parsed in the route's `validateSearch` (see `src/features/transactions/filters.ts`). Link to a filtered list instead of passing state.
 
 ## Dates
 

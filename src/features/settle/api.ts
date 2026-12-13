@@ -26,3 +26,16 @@ export async function softDeleteSettlement(id: string): Promise<void> {
   const { error } = await supabase.from('settlements').update({ deleted_at: new Date().toISOString() }).eq('id', id)
   if (error) throw error
 }
+
+/** Every non-deleted settlement I can see (for CSV export), oldest first. */
+export async function listAllSettlements() {
+  const { data, error } = await supabase
+    .from('settlements')
+    .select('settled_on, from_user_id, to_user_id, amount, method, payment_app, note')
+    .is('deleted_at', null)
+    .order('settled_on')
+    .order('created_at')
+    .limit(10000)
+  if (error) throw error
+  return data
+}

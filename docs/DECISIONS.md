@@ -113,3 +113,11 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 - The app calls the RPC once per app open per user and toasts when it added something.
 **Why:** Fixes the known flatmate failure, avoids surprise backfills after edits, and keeps one form per transaction type.
 
+## D22: Reports without a chart library; filters in the URL; CSV shape (2026-12-13)
+**Decision:**
+- No chart library. The report's job is comparing a handful of category amounts for one month, so it is a hero total plus ranked horizontal bars (largest first, one hue = `primary`, scaled to the largest, figure and share printed on each row). Plain HTML/Tailwind; works in dark mode via theme tokens; the printed figures double as the table view. Recharts (via shadcn `chart`) is the choice if a trend chart is added later.
+- Month and scope live in the Reports URL (`?month=2026-11&scope=shared`). A category row links to Activity with the same month, category and type, so the totals can be checked against the list.
+- Activity filters (from, to, type, account, category, search `q`) live in the URL and are applied in the database query. The account filter uses a second, filtered embed of `transaction_payers` (`by_account`) with `or(account_id.eq.X, by_account.not.is.null)`, so income into the account and expenses paid from it both match without fetching id lists.
+- CSV: UTF-8 with BOM, CRLF, RFC 4180 quoting, amounts as plain rupees with 2 decimals, formula-like text prefixed with `'`. Transactions are written from my side (I paid, my share, net, my account, who paid); other people's accounts are never written (rule 4). The export sits on the Reports page.
+**Why:** Smallest bundle and the clearest form on a phone; URL state makes filters shareable and back-button friendly.
+

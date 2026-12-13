@@ -10,7 +10,7 @@ export const qk = {
   /** My flat group with members. */
   groupRoot: ['group'] as const,
   transactionsRoot: ['transactions'] as const,
-  transactionList: () => ['transactions', 'list'] as const,
+  transactionList: (filters: object = {}) => ['transactions', 'list', filters] as const,
   transaction: (id: string) => ['transactions', 'detail', id] as const,
   memberBalancesRoot: ['memberBalances'] as const,
   settlementsRoot: ['settlements'] as const,

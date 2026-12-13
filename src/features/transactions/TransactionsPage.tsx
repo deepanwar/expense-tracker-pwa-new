@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { PlusIcon, ReceiptIcon } from 'lucide-react'
+import { PlusIcon, ReceiptIcon, SearchXIcon } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
 import { useUser } from '@/auth/useSession'
 import { ErrorAlert } from '@/components/ErrorAlert'
@@ -18,11 +18,19 @@ import { formatINR, sumPaise } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type { Transaction } from './api'
 import { describeLoan, describeShared, myAccountId, myAmount } from './display'
+import { FilterBar } from './FilterBar'
+import { hasFilters, type TxnFilters } from './filters'
 import { useTransactions } from './hooks'
 
-export function TransactionsPage() {
+type Props = {
+  filters: TxnFilters
+  onFiltersChange: (next: TxnFilters) => void
+}
+
+export function TransactionsPage({ filters, onFiltersChange }: Props) {
   const me = useUser().id
-  const txns = useTransactions()
+  const txns = useTransactions(filters)
+  const filtered = hasFilters(filters)
   const categories = useCategoryMap()
   const accounts = useAccounts()
   const accountNames = useMemo(() => new Map((accounts.data ?? []).map((a) => [a.id, a.name])), [accounts.data])
@@ -58,12 +66,31 @@ export function TransactionsPage() {
         }
       />
 
+      <FilterBar filters={filters} onChange={onFiltersChange} />
+
       {txns.isPending && <ListSkeleton />}
       {txns.isError && (
         <ErrorAlert title="Couldn’t load transactions" error={txns.error} onRetry={() => txns.refetch()} />
       )}
 
-      {txns.isSuccess && days.length === 0 && (
+      {txns.isSuccess && days.length === 0 && filtered && (
+        <Empty className="border border-dashed">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <SearchXIcon />
+            </EmptyMedia>
+            <EmptyTitle>No matching transactions</EmptyTitle>
+            <EmptyDescription>Try a different search or fewer filters.</EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" onClick={() => onFiltersChange({})}>
+              Clear filters
+            </Button>
+          </EmptyContent>
+        </Empty>
+      )}
+
+      {txns.isSuccess && days.length === 0 && !filtered && (
         <Empty className="border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">

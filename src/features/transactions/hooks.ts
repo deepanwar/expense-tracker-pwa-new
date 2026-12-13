@@ -1,13 +1,14 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { invalidateMoney, qk } from '@/lib/queryKeys'
 import { getTransaction, listTransactions, PAGE_SIZE, saveTransaction, softDeleteTransaction } from './api'
+import type { TxnFilters } from './filters'
 import type { SaveTransactionPayload } from './payload'
 
-/** Paged list, newest first. */
-export function useTransactions() {
+/** Paged list, newest first, with the Activity filters. */
+export function useTransactions(filters: TxnFilters = {}) {
   return useInfiniteQuery({
-    queryKey: qk.transactionList(),
-    queryFn: ({ pageParam }) => listTransactions(pageParam),
+    queryKey: qk.transactionList(filters),
+    queryFn: ({ pageParam }) => listTransactions(pageParam, filters),
     initialPageParam: 0,
     getNextPageParam: (lastPage, _all, lastPageParam) =>
       lastPage.length === PAGE_SIZE ? lastPageParam + 1 : undefined,
