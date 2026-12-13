@@ -1,0 +1,20 @@
+import type { QueryClient } from '@tanstack/react-query'
+
+// Query key factories. Add one per query; keep the first element stable so a
+// whole family can be invalidated with qk.<family>Root.
+export const qk = {
+  profile: (userId: string) => ['profile', userId] as const,
+  transactionsRoot: ['transactions'] as const,
+  accountBalancesRoot: ['accountBalances'] as const,
+  memberBalancesRoot: ['memberBalances'] as const,
+  spendingRoot: ['spending'] as const,
+}
+
+/** Call after any write that moves money (transactions, settlements, recurring runs). */
+export function invalidateMoney(queryClient: QueryClient) {
+  return Promise.all(
+    [qk.transactionsRoot, qk.accountBalancesRoot, qk.memberBalancesRoot, qk.spendingRoot].map((queryKey) =>
+      queryClient.invalidateQueries({ queryKey }),
+    ),
+  )
+}

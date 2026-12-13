@@ -1,0 +1,65 @@
+# Decision Log
+
+Short records of choices that are not obvious from the code. Newest at the bottom. Add an entry whenever you pick between real alternatives, change a convention, or work around a schema issue.
+
+Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally **Alternatives** and **Revisit when**.
+
+---
+
+## D1: Supabase with no custom server (2026-12-13)
+**Decision:** Postgres + Auth + RLS on Supabase; business rules in SQL functions (`save_transaction`, `run_due_recurring`) and RLS policies.
+**Why:** Two users, free plan, no server to run. RLS gives per-user security without a backend.
+**Revisit when:** a feature needs secrets or third-party calls (push notifications, OCR): use Supabase Edge Functions.
+
+## D2: Money as integer paise (2026-12-13)
+**Decision:** `bigint` paise in the DB, `number` paise in TS, formatting only at display.
+**Why:** No float rounding errors; exact split totals.
+
+## D3: Every money event is a transaction with payers and splits (2026-12-13)
+**Decision:** One `transactions` table with `type`; per-person net = paid − share. Settlements are a separate table.
+**Why:** One model covers personal, shared and loans, and grows into Splitwise-style groups without reshaping data. Settlements stay out of spending reports.
+
+## D4: Frontend libraries (2026-12-13)
+**Decision:** Tailwind CSS v4, TanStack Query v5, React Router, Vitest. No form library and no component library for the MVP.
+**Why:** Small app; the forms are custom (payers and splits) and gain little from a form library. TanStack Query handles caching and invalidation after RPC writes.
+**Alternatives:** shadcn/ui (adopted in D13), React Hook Form.
+
+## D5: Google sign-in only, Testing mode (2026-12-13)
+**Decision:** Supabase Google provider; the Google Auth Platform app stays in Testing mode with both users as test users.
+**Why:** No verification needed for two users.
+**Revisit when:** more than ~100 users or a public launch.
+
+## D6: UPI settle-up flow (2026-12-13)
+**Decision:** preferred app intent → `upi://pay` chooser → QR + copy UPI ID; iOS shows QR first. Record the settlement only after the user confirms.
+**Why:** A web page can't detect installed apps or read the payment result.
+
+## D7: Online-only PWA for the MVP (2026-12-13)
+**Decision:** The service worker caches only the app shell. No offline writes.
+**Why:** Offline sync with conflict handling is a large feature; it is on the later list.
+
+## D8: Loans carry the flat `group_id` (2026-12-13)
+**Decision:** Lend/borrow between the two flatmates uses `group_id = <flat>`, so the home balance card shows one net number. Settlements for them use the same `group_id`.
+**Why:** With NULL, loans form a separate `member_balances` row, and a settlement recorded against the flat would not cancel them.
+**Revisit when:** loans with people outside any group are supported.
+
+## D9: Hand-written DB types until the Supabase CLI is logged in (2026-12-13)
+**Decision:** `src/lib/database.types.ts` is written by hand from `0001_init.sql`, in the CLI's generated shape. `Relationships` are empty.
+**Why:** `supabase gen types --project-id` needs `pnpm exec supabase login` (a personal access token), which was not set up yet.
+**Revisit when:** the CLI is logged in. Run `pnpm gen:types` and delete this workaround. Needed before using embedded selects such as `*, categories(name)`.
+
+## D10: PKCE OAuth flow (2026-12-13)
+**Decision:** The Supabase client uses `flowType: 'pkce'`. Google redirects back to `/?code=...`, and supabase-js exchanges the code on load (`detectSessionInUrl`).
+**Why:** Tokens never appear in the URL fragment; it is the recommended browser flow.
+
+## D11: Tooling from the current Vite template (2026-12-13)
+**Decision:** Vite 8, TypeScript 7, oxlint (not ESLint), Vitest 5 configured inside `vite.config.ts`, React Router 7 via `react-router-dom` with `createBrowserRouter`.
+**Why:** Template defaults; nothing to gain from swapping them.
+
+## D12: pnpm as the only package manager (2026-12-13)
+**Decision:** pnpm 12, pinned with `"packageManager": "pnpm@12.18.0"`. `devEngines.packageManager` makes npm refuse to install (`EBADDEVENGINES`). `package-lock.json` was removed; `pnpm-lock.yaml` is the lockfile. `pnpm-workspace.yaml` holds pnpm settings (e.g. `minimumReleaseAgeExclude`).
+**Why:** User preference; one lockfile avoids drift between the two.
+
+## D13: shadcn/ui as the component library (2026-12-13)
+**Decision:** shadcn/ui CLI 4.x, Radix base (`radix-nova` preset: lucide icons, Geist font), neutral base color with a teal `--primary`. Adds `@/` path alias (tsconfig + Vite). Uses the `cn` package (shadcn's replacement for clsx + tailwind-merge). oxlint's `only-export-components` rule is off for `src/components/ui/**` (generated files export variants).
+**Why:** User choice. Accessible Radix primitives, code lives in the repo, matches Tailwind v4. Supersedes the "no component library" part of D4.
+**Alternatives:** Base UI base (`-b base`): newer, fewer examples.
