@@ -1,6 +1,7 @@
 import { PlusIcon, TagIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useUser } from '@/auth/useSession'
+import { ErrorAlert } from '@/components/ErrorAlert'
 import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -8,7 +9,6 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/
 import { Item, ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { friendlyError } from '@/lib/errors'
 import type { Category, CategoryKind } from './api'
 import { CategoryFormDrawer } from './CategoryFormDrawer'
 import { CategoryIcon } from './CategoryIcon'
@@ -33,8 +33,9 @@ export function CategoriesPage() {
         title="Categories"
         backTo="/settings"
         action={
-          <Button size="lg" onClick={() => setDrawer({ open: true })}>
-            <PlusIcon /> Add
+          <Button onClick={() => setDrawer({ open: true })}>
+            <PlusIcon data-icon="inline-start" />
+            Add
           </Button>
         }
       />
@@ -48,7 +49,13 @@ export function CategoriesPage() {
         {(['expense', 'income'] as const).map((k) => (
           <TabsContent key={k} value={k} className="mt-4 flex flex-col gap-6">
             {categories.isPending && <ListSkeleton />}
-            {categories.isError && <p className="text-sm text-destructive">{friendlyError(categories.error)}</p>}
+            {categories.isError && (
+              <ErrorAlert
+                title="Couldn’t load categories"
+                error={categories.error}
+                onRetry={() => categories.refetch()}
+              />
+            )}
             {categories.isSuccess && (
               <>
                 <section className="flex flex-col gap-2">
@@ -108,7 +115,7 @@ function CategoryList({ categories, onSelect }: { categories: Category[]; onSele
         )
         return onSelect ? (
           <Item key={c.id} asChild className={c.is_archived ? 'opacity-60' : undefined}>
-            <button type="button" onClick={() => onSelect(c)} className="text-left hover:bg-muted">
+            <button type="button" onClick={() => onSelect(c)} className="text-left">
               {body}
             </button>
           </Item>

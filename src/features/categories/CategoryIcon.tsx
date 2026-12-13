@@ -1,21 +1,18 @@
-import { cn } from '@/lib/utils'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 
 type Props = {
   icon: string | null
   color: string | null
-  className?: string
+  size?: 'sm' | 'default' | 'lg'
 }
 
-/** Round badge with the category emoji on a light tint of its color. */
-export function CategoryIcon({ icon, color, className }: Props) {
+/** Category emoji in an Avatar, tinted with the category's color (~15% alpha). */
+export function CategoryIcon({ icon, color, size = 'lg' }: Props) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn('flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-lg', className)}
-      // 26 = ~15% alpha on a #rrggbb color.
-      style={color ? { backgroundColor: `${color}26` } : undefined}
-    >
-      {icon || '📦'}
-    </span>
+    <Avatar size={size} aria-hidden="true">
+      <AvatarFallback className="text-lg" style={color ? { backgroundColor: `${color}26` } : undefined}>
+        {icon || '📦'}
+      </AvatarFallback>
+    </Avatar>
   )
 }

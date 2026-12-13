@@ -11,8 +11,17 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from '@/components/ui/field'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/components/ui/input-group'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -56,6 +65,7 @@ function CategoryForm({ kind, category, onDone }: { kind: CategoryKind; category
 
   const trimmed = name.trim()
   const nameError = !trimmed ? 'Enter a name.' : trimmed.length > 30 ? 'Keep it under 30 characters.' : null
+  const showNameError = submitted && !!nameError
   // Keep a custom emoji the user had before, so it stays selectable.
   const emojis = CATEGORY_EMOJIS.includes(icon) ? CATEGORY_EMOJIS : [icon, ...CATEGORY_EMOJIS]
 
@@ -85,22 +95,23 @@ function CategoryForm({ kind, category, onDone }: { kind: CategoryKind; category
       </DrawerHeader>
 
       <FieldGroup className="overflow-y-auto px-4">
-        <div className="flex items-end gap-3">
-          <CategoryIcon icon={icon} color={color} className="size-11 text-xl" />
-          <Field data-invalid={submitted && !!nameError} className="flex-1">
-            <FieldLabel htmlFor="category-name">Name</FieldLabel>
-            <Input
+        <Field data-invalid={showNameError}>
+          <FieldLabel htmlFor="category-name">Name</FieldLabel>
+          <InputGroup>
+            <InputGroupAddon>
+              <CategoryIcon icon={icon} color={color} size="sm" />
+            </InputGroupAddon>
+            <InputGroupInput
               id="category-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={kind === 'income' ? 'Freelance' : 'Coffee'}
               maxLength={30}
-              aria-invalid={submitted && !!nameError}
-              className="h-11"
+              aria-invalid={showNameError}
             />
-          </Field>
-        </div>
-        {submitted && nameError && <FieldError>{nameError}</FieldError>}
+          </InputGroup>
+          {showNameError && <FieldError>{nameError}</FieldError>}
+        </Field>
 
         <FieldSet>
           <FieldLegend variant="label">Icon</FieldLegend>
@@ -108,11 +119,11 @@ function CategoryForm({ kind, category, onDone }: { kind: CategoryKind; category
             type="single"
             value={icon}
             onValueChange={(v) => v && setIcon(v)}
-            className="grid w-full grid-cols-8 gap-1"
-            spacing={1}
+            className="grid w-full grid-cols-8"
+            spacing={0.5}
           >
             {emojis.map((e) => (
-              <ToggleGroupItem key={e} value={e} aria-label={e} className="h-10 text-xl">
+              <ToggleGroupItem key={e} value={e} aria-label={e} className="min-w-0 text-xl">
                 {e}
               </ToggleGroupItem>
             ))}
@@ -121,41 +132,46 @@ function CategoryForm({ kind, category, onDone }: { kind: CategoryKind; category
 
         <FieldSet>
           <FieldLegend variant="label">Color</FieldLegend>
-          <div role="radiogroup" aria-label="Color" className="flex flex-wrap gap-2">
+          <ToggleGroup
+            type="single"
+            value={color}
+            onValueChange={(v) => v && setColor(v)}
+            className="grid w-full grid-cols-5 justify-items-center"
+            spacing={2}
+          >
             {CATEGORY_COLORS.map((c) => (
-              <button
+              <ToggleGroupItem
                 key={c}
-                type="button"
-                role="radio"
-                aria-checked={color === c}
+                value={c}
                 aria-label={c}
-                onClick={() => setColor(c)}
-                className="flex size-9 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="rounded-full text-white data-[state=on]:ring-3 data-[state=on]:ring-ring/50"
+                // The swatch color is user data, so it is the one inline style here.
                 style={{ backgroundColor: c }}
               >
-                {color === c && <CheckIcon className="size-4 text-white" />}
-              </button>
+                {color === c && <CheckIcon />}
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </FieldSet>
 
         {category && (
           <Field orientation="horizontal">
+            <FieldContent>
+              <FieldLabel htmlFor="category-archived">Archived</FieldLabel>
+              <FieldDescription>Hidden from pickers. Past transactions keep it.</FieldDescription>
+            </FieldContent>
             <Switch id="category-archived" checked={archived} onCheckedChange={setArchived} />
-            <FieldLabel htmlFor="category-archived" className="font-normal">
-              Archived (hidden from pickers; past transactions keep it)
-            </FieldLabel>
           </Field>
         )}
       </FieldGroup>
 
       <DrawerFooter>
-        <Button type="submit" size="lg" className="h-11" disabled={save.isPending}>
-          {save.isPending && <Spinner />}
+        <Button type="submit" size="lg" disabled={save.isPending}>
+          {save.isPending && <Spinner data-icon="inline-start" />}
           {category ? 'Save changes' : 'Add category'}
         </Button>
         <DrawerClose asChild>
-          <Button type="button" variant="ghost" size="lg" className="h-11">
+          <Button type="button" variant="ghost" size="lg">
             Cancel
           </Button>
         </DrawerClose>

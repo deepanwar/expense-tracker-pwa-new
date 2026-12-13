@@ -11,9 +11,9 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
+import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Switch } from '@/components/ui/switch'
 import { friendlyError } from '@/lib/errors'
@@ -97,7 +97,6 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
             placeholder="HDFC Savings"
             maxLength={40}
             aria-invalid={submitted && !!nameError}
-            className="h-11"
           />
           {submitted && <FieldError>{nameError}</FieldError>}
         </Field>
@@ -105,15 +104,18 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
         <Field>
           <FieldLabel htmlFor="account-type">Type</FieldLabel>
           <Select value={type} onValueChange={(v) => handleTypeChange(v as AccountType)}>
-            <SelectTrigger id="account-type" className="h-11 w-full">
+            <SelectTrigger id="account-type" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {ACCOUNT_TYPES.map(({ value, label, icon: Icon }) => (
-                <SelectItem key={value} value={value}>
-                  <Icon /> {label}
-                </SelectItem>
-              ))}
+              <SelectGroup>
+                {ACCOUNT_TYPES.map(({ value, label, icon: Icon }) => (
+                  <SelectItem key={value} value={value}>
+                    <Icon />
+                    {label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
             </SelectContent>
           </Select>
         </Field>
@@ -128,7 +130,6 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
               setAmount(paise)
             }}
             aria-invalid={!!amountError}
-            className="h-11"
           />
           <FieldDescription>
             The balance before your first transaction here. Changing it later shifts the current balance.
@@ -137,29 +138,31 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
         </Field>
 
         <Field orientation="horizontal">
+          <FieldContent>
+            <FieldLabel htmlFor="account-owed">Amount I owe</FieldLabel>
+            <FieldDescription>Card dues or an overdraft. Saved as a negative balance.</FieldDescription>
+          </FieldContent>
           <Switch id="account-owed" checked={owed} onCheckedChange={setOwed} />
-          <FieldLabel htmlFor="account-owed" className="font-normal">
-            This is an amount I owe (card dues, overdraft)
-          </FieldLabel>
         </Field>
 
         {account && (
           <Field orientation="horizontal">
+            <FieldContent>
+              <FieldLabel htmlFor="account-archived">Archived</FieldLabel>
+              <FieldDescription>Hidden from pickers. History and balance are kept.</FieldDescription>
+            </FieldContent>
             <Switch id="account-archived" checked={archived} onCheckedChange={setArchived} />
-            <FieldLabel htmlFor="account-archived" className="font-normal">
-              Archived (hidden from pickers; history and balance are kept)
-            </FieldLabel>
           </Field>
         )}
       </FieldGroup>
 
       <DrawerFooter>
-        <Button type="submit" size="lg" className="h-11" disabled={save.isPending}>
-          {save.isPending && <Spinner />}
+        <Button type="submit" size="lg" disabled={save.isPending}>
+          {save.isPending && <Spinner data-icon="inline-start" />}
           {account ? 'Save changes' : 'Add account'}
         </Button>
         <DrawerClose asChild>
-          <Button type="button" variant="ghost" size="lg" className="h-11">
+          <Button type="button" variant="ghost" size="lg">
             Cancel
           </Button>
         </DrawerClose>

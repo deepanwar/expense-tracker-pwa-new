@@ -17,7 +17,7 @@ export function PageHeader({ title, backTo, action }: PageHeaderProps) {
       {backTo && (
         <Button asChild variant="ghost" size="icon" className="-ml-2">
           <Link to={backTo} aria-label="Back">
-            <ChevronLeftIcon className="size-5" />
+            <ChevronLeftIcon />
           </Link>
         </Button>
       )}

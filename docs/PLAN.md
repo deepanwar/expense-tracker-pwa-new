@@ -123,6 +123,8 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: shadcn conformance pass (D18).
+- 2026-12-13: Mobile-first pass (D17): phone-sized shadcn defaults, raised Add tab, safe areas, keyboard-aware viewport; checked screenshots at 360 and 390 widths.
 - 2026-12-13: Committed Phase 2 (`f598bd6`). Added dark theme (D15). Switched to TanStack Router (D16).
 - 2026-12-13: CLI linked. Marked 0001 as applied in remote history (`migration repair`), pushed 0002, verified grants with `has_table_privilege`. Switched to generated types, which caught `account_balances` having no `opening_balance` column; `listAccounts` now reads it from `accounts`.
 - 2026-12-13: Found missing GRANTs (`42501` on `profiles`); wrote `0002_grants.sql` (D14).

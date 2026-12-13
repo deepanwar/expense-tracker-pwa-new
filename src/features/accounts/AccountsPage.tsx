@@ -1,13 +1,14 @@
 import { ChevronDownIcon, LandmarkIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { ErrorAlert } from '@/components/ErrorAlert'
 import { PageHeader } from '@/components/PageHeader'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
-import { friendlyError } from '@/lib/errors'
 import { formatINR, sumPaise } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import { AccountFormDrawer } from './AccountFormDrawer'
@@ -31,14 +32,17 @@ export function AccountsPage() {
         title="Accounts"
         backTo="/settings"
         action={
-          <Button size="lg" onClick={openNew}>
-            <PlusIcon /> Add
+          <Button onClick={openNew}>
+            <PlusIcon data-icon="inline-start" />
+            Add
           </Button>
         }
       />
 
       {accounts.isPending && <AccountsSkeleton />}
-      {accounts.isError && <p className="text-sm text-destructive">{friendlyError(accounts.error)}</p>}
+      {accounts.isError && (
+        <ErrorAlert title="Couldn’t load accounts" error={accounts.error} onRetry={() => accounts.refetch()} />
+      )}
 
       {accounts.isSuccess && accounts.data.length === 0 && (
         <Empty className="border border-dashed">
@@ -51,7 +55,8 @@ export function AccountsPage() {
           </EmptyHeader>
           <EmptyContent>
             <Button onClick={openNew}>
-              <PlusIcon /> Add account
+              <PlusIcon data-icon="inline-start" />
+              Add account
             </Button>
           </EmptyContent>
         </Empty>
@@ -62,14 +67,14 @@ export function AccountsPage() {
           <Card>
             <CardHeader>
               <CardDescription>Net balance</CardDescription>
-              <CardTitle className="text-3xl tabular-nums">
-                {formatINR(sumPaise(active.map((a) => a.balance)))}
-              </CardTitle>
+              <CardTitle className="text-3xl tabular-nums">{formatINR(sumPaise(active.map((a) => a.balance)))}</CardTitle>
             </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Across {active.length} active {active.length === 1 ? 'account' : 'accounts'}. Card dues count as
-              negative.
-            </CardContent>
+            <CardFooter>
+              <CardDescription>
+                Across {active.length} active {active.length === 1 ? 'account' : 'accounts'}. Card dues count as
+                negative.
+              </CardDescription>
+            </CardFooter>
           </Card>
 
           <AccountList accounts={active} onSelect={openEdit} />
@@ -77,13 +82,17 @@ export function AccountsPage() {
       )}
 
       {archived.length > 0 && (
-        <div className="flex flex-col gap-2">
-          <Button variant="ghost" className="self-start" onClick={() => setShowArchived((v) => !v)}>
-            <ChevronDownIcon className={cn('transition-transform', showArchived && 'rotate-180')} />
-            Archived ({archived.length})
-          </Button>
-          {showArchived && <AccountList accounts={archived} onSelect={openEdit} />}
-        </div>
+        <Collapsible open={showArchived} onOpenChange={setShowArchived} className="flex flex-col gap-2">
+          <CollapsibleTrigger asChild>
+            <Button variant="ghost" className="self-start">
+              <ChevronDownIcon data-icon="inline-start" className={cn('transition-transform', showArchived && 'rotate-180')} />
+              Archived ({archived.length})
+            </Button>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <AccountList accounts={archived} onSelect={openEdit} />
+          </CollapsibleContent>
+        </Collapsible>
       )}
 
       <AccountFormDrawer
@@ -104,12 +113,12 @@ function AccountList({ accounts, onSelect }: { accounts: Account[]; onSelect: (a
         return (
           <Item key={account.id} variant="outline" asChild>
             <button type="button" onClick={() => onSelect(account)} className="text-left">
-              <ItemMedia variant="icon" className="size-10 rounded-full bg-muted">
-                <Icon className="size-5" />
+              <ItemMedia variant="icon">
+                <Icon />
               </ItemMedia>
-              <ItemContent>
-                <ItemTitle>
-                  {account.name}
+              <ItemContent className="min-w-0">
+                <ItemTitle className="w-full">
+                  <span className="truncate">{account.name}</span>
                   {account.is_archived && <Badge variant="secondary">Archived</Badge>}
                 </ItemTitle>
                 <ItemDescription>{meta.label}</ItemDescription>

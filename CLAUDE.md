@@ -19,7 +19,7 @@ Context handed over from a planning session. Read this before writing code.
 6. Before ticking a phase: `pnpm test`, `pnpm build` and `pnpm lint` pass, and the phase's "Done when" checks are met.
 
 ## What we're building
-A **progressive web app (PWA)** expense manager for **personal use plus one flatmate**, designed so it can later grow into a multi-user Splitwise-style app.
+A **mobile-first progressive web app (PWA)** expense manager (phones are the main target; see `docs/CONVENTIONS.md#mobile-first-d17`) for **personal use plus one flatmate**, designed so it can later grow into a multi-user Splitwise-style app.
 
 - Personal expenses and income across multiple **accounts** (cash, bank, credit card, wallet)
 - **Categories** (17 system defaults seeded, users can add their own)

@@ -1,6 +1,6 @@
 import { MonitorIcon, MoonIcon, SunIcon } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldTitle } from '@/components/ui/field'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 
 const options = [
@@ -14,7 +14,7 @@ export function AppearanceSetting() {
 
   return (
     <Field>
-      <FieldLabel id="appearance-label">Appearance</FieldLabel>
+      <FieldTitle id="appearance-label">Appearance</FieldTitle>
       <ToggleGroup
         type="single"
         variant="outline"
@@ -25,7 +25,7 @@ export function AppearanceSetting() {
         spacing={0}
       >
         {options.map(({ value, label, icon: Icon }) => (
-          <ToggleGroupItem key={value} value={value} className="h-11">
+          <ToggleGroupItem key={value} value={value}>
             <Icon /> {label}
           </ToggleGroupItem>
         ))}

@@ -5,7 +5,6 @@ import { signOut } from '@/auth/useSession'
 import { PageHeader } from '@/components/PageHeader'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
@@ -34,43 +33,45 @@ export function SettingsPage() {
     <section className="flex flex-col gap-6">
       <PageHeader title="Settings" />
 
-      <Card>
-        <CardContent className="flex items-center gap-3">
-          <Avatar className="size-12">
+      <Item variant="muted">
+        <ItemMedia>
+          <Avatar size="lg">
             {profile.data?.avatar_url && (
               <AvatarImage src={profile.data.avatar_url} alt="" referrerPolicy="no-referrer" />
             )}
             <AvatarFallback>{initials(profile.data?.full_name ?? '')}</AvatarFallback>
           </Avatar>
-          <div className="min-w-0 flex-1">
-            {profile.isPending ? (
-              <>
-                <Skeleton className="mb-1 h-5 w-32" />
-                <Skeleton className="h-4 w-48" />
-              </>
-            ) : (
-              <>
-                <p className="truncate font-medium">{profile.data?.full_name}</p>
-                <p className="truncate text-sm text-muted-foreground">{profile.data?.email}</p>
-              </>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+        </ItemMedia>
+        <ItemContent className="min-w-0">
+          {profile.isPending ? (
+            <>
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-4 w-48" />
+            </>
+          ) : (
+            <>
+              <ItemTitle className="w-full">
+                <span className="truncate">{profile.data?.full_name}</span>
+              </ItemTitle>
+              <ItemDescription className="truncate">{profile.data?.email}</ItemDescription>
+            </>
+          )}
+        </ItemContent>
+      </Item>
 
       <ItemGroup className="gap-2">
         {links.map(({ to, title, description, icon: Icon }) => (
           <Item key={to} variant="outline" asChild>
             <Link to={to}>
-              <ItemMedia variant="icon" className="size-10 rounded-full bg-muted">
-                <Icon className="size-5" />
+              <ItemMedia variant="icon">
+                <Icon />
               </ItemMedia>
               <ItemContent>
                 <ItemTitle>{title}</ItemTitle>
                 <ItemDescription>{description}</ItemDescription>
               </ItemContent>
               <ItemActions>
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
+                <ChevronRightIcon />
               </ItemActions>
             </Link>
           </Item>
@@ -88,7 +89,7 @@ export function SettingsPage() {
           await signOut()
         }}
       >
-        {signingOut ? <Spinner /> : <LogOutIcon />}
+        {signingOut ? <Spinner data-icon="inline-start" /> : <LogOutIcon data-icon="inline-start" />}
         {signingOut ? 'Signing out…' : 'Sign out'}
       </Button>
     </section>

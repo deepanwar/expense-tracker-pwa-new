@@ -127,6 +127,14 @@
   }
   html {
     @apply font-sans antialiased;
+    /* Mobile-first (D17): no tap flash, no double-tap zoom delay, no font inflation on rotate. */
     -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    /* Stop the page bouncing/pull-to-refresh behind drawers and the fixed tab bar. */
+    overscroll-behavior-y: none;
   }
 }

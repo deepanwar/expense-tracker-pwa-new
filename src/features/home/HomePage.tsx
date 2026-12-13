@@ -1,4 +1,5 @@
 import { WalletIcon } from 'lucide-react'
+import { ErrorAlert } from '@/components/ErrorAlert'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMyProfile } from '@/features/profile/hooks'
@@ -15,7 +16,7 @@ export function HomePage() {
         <h1 className="text-2xl font-semibold">{firstName ? `Hi, ${firstName}` : 'Hi'}</h1>
       )}
       {profile.isError && (
-        <p className="text-sm text-destructive">Could not load your profile: {profile.error.message}</p>
+        <ErrorAlert title="Couldn’t load your profile" error={profile.error} onRetry={() => profile.refetch()} />
       )}
 
       <Empty className="border border-dashed">

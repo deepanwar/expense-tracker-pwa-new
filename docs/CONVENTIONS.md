@@ -99,12 +99,20 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 ### shadcn/ui
 - Config: `components.json` (style `radix-nova`, base color neutral, CSS variables, lucide icons). Theme tokens live in `src/index.css`; the brand `--primary` is teal to match the PWA `theme_color`.
 - **Use shadcn components first.** Before writing a custom control, check `src/components/ui/`. If the one you need is missing, add it: `pnpm dlx shadcn@latest add <name>`. Don't hand-copy component code from the website.
-- Installed: button, card, input, input-group, textarea, label, field, select, checkbox, switch, toggle, toggle-group, tabs, dialog, drawer, alert-dialog, sheet, sonner, skeleton, separator, avatar, badge, spinner, empty, item.
+- Installed: alert, alert-dialog, avatar, badge, button, card, checkbox, collapsible, dialog, drawer, empty, field, input, input-group, item, label, select, separator, sheet, skeleton, sonner, spinner, switch, tabs, textarea, toggle, toggle-group.
 - Files in `src/components/ui/` are generated. Edit them only for app-wide changes (they are ours to own), and keep edits small so a re-add with `--overwrite` is easy to diff.
 - Import with the `@/` alias: `import { Button } from '@/components/ui/button'`. Class merging: `cn()` from `@/lib/utils`.
 - Use theme tokens (`bg-background`, `text-muted-foreground`, `text-primary`, `text-destructive`, `border`), not raw palette colors (`slate-500`, `red-600`). This keeps dark mode possible later.
 - Icons: `lucide-react` (`XxxIcon` names).
 - Dark mode: light/dark/system via `next-themes` (`src/components/ThemeProvider.tsx`, toggle in Settings → Appearance). It toggles the `dark` class on `<html>`. Every screen must work in both themes: use tokens, and use `dark:` variants only when a token can't express it. A user-chosen hex (category color) is shown as a translucent tint so it works on both backgrounds.
+- **Follow the shadcn skill rules** (`.agents/skills/shadcn/SKILL.md` and `rules/`, installed locally). The ones that come up most:
+  - Icons inside components (Button, Item, Alert, Select…) get **no size classes**; in a `Button` mark them `data-icon="inline-start|inline-end"`. A loading button is `<Spinner data-icon="inline-start" />` + `disabled`.
+  - `className` is for layout (spacing, width, position), not for restyling colors or typography of a component. Prefer variants (`variant`, `size`).
+  - `SelectItem`s sit inside `SelectGroup`; `TabsTrigger`s inside `TabsList`; every `Drawer`/`Dialog` has a Title; every `Avatar` has an `AvatarFallback`.
+  - Forms: `FieldGroup` > `Field` (`data-invalid` on Field, `aria-invalid` on the control); errors via `FieldError` inside the Field. Settings switches: `Field orientation="horizontal"` with `FieldContent` (label + description) then the `Switch`. A label for a ToggleGroup is a `FieldTitle`.
+  - Option sets (incl. icon/color pickers) use `ToggleGroup`, never hand-rolled buttons with active state.
+  - Errors and callouts use `Alert` (`ErrorAlert` wraps it with a retry); empty states `Empty`; loading `Skeleton`; status labels `Badge`; show/hide sections `Collapsible`; dividers `Separator`.
+  - `gap-*` not `space-*`; `size-*` when width = height; `truncate`; `cn()` for conditional classes.
 - Patterns:
   - Forms: `Field`, `FieldLabel`, `FieldError` + `Input`/`Select`. Show field errors only after the first submit. Amounts use `AmountInput` (`value` text + `onValueChange(text, paise)`; seed with `paiseToInput`).
   - Create/edit forms live in a `Drawer` (`XxxFormDrawer`); the inner form is keyed by the record id so its state resets. The page keeps `{ open, record? }` state.
@@ -114,9 +122,18 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
   - Loading: `Skeleton` for content, `Spinner` inside buttons. Empty lists: `Empty`.
   - Segmented choices (expense/income, equal/exact): `ToggleGroup` or `Tabs`.
 
-### Layout
-- Mobile-first; design for a 360px-wide screen. Bottom navigation, large tap targets (min 44px).
-- Amount inputs use `inputMode="decimal"`.
+### Mobile-first (D17)
+This is a phone app first. Design every screen at **360×740** (small Android) and check 390×844; desktop just shows the same phone-width column.
+- **Sizes are built into the shadcn components** (edited in `src/components/ui/`): buttons, inputs, selects, toggles and tabs are 44px tall by default; inputs and selects use 16px text so iOS doesn't zoom on focus. Don't add `h-11`-style overrides; don't shrink below `size="sm"` for anything tappable.
+- **Layout:** one column inside `max-w-md`. Primary actions sit in thumb reach: bottom tab bar, the raised center "Add" button, drawer footers. Page header holds at most one action.
+- **Forms and pickers open in a bottom `Drawer`**, never a centered `Dialog`. Drawers cap at `max-w-md` and 90dvh, scroll inside, and keep the footer above the home indicator (safe area).
+- **Safe areas:** `viewport-fit=cover`; the shell pads top/bottom with `env(safe-area-inset-*)`. Anything fixed to an edge must do the same.
+- **Keyboard:** the viewport uses `interactive-widget=resizes-content`, so the layout shrinks above the keyboard. Amount fields use `inputMode="decimal"`; pick the right `inputMode`/`type` for every field.
+- **Touch feedback:** tappable rows and buttons have `active:` states (hover styles only apply on devices that can hover). No hover-only affordances.
+- **No horizontal scrolling.** Long names `truncate`; amounts use `tabular-nums`.
+- Portrait only (manifest `orientation: portrait`). `touch-action: manipulation` removes the double-tap zoom delay; pinch zoom stays enabled for accessibility.
+
+### Content
 - Show the other person's payments as "Rahul paid ₹X" with no account.
 - Error messages from `save_transaction` are user-readable; show them as is.
 

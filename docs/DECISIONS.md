@@ -77,3 +77,13 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 **Decision:** `@tanstack/react-router` with file-based routes (`@tanstack/router-plugin/vite`, `autoCodeSplitting`). Router context carries `queryClient` and `auth`; the `_app` pathless layout guards with `beforeLoad`. `routeTree.gen.ts` is committed. Build order is `vite build && tsc -b` so the route tree is regenerated before the type check.
 **Why:** Type-checked links and params, validated URL search params for the Phase 7 filters, and loaders that fit TanStack Query. Switched while there were only 8 routes.
 **Alternatives:** React Router 7 (more mature; full type safety only in framework mode).
+
+## D17: Mobile-first sizing built into the component library (2026-12-13)
+**Decision:** Edit the generated shadcn components so their defaults are phone-sized: 44px buttons/inputs/selects/toggles/tabs, 16px input and select text, roomier select items, drawers capped at `max-w-md`/90dvh with a safe-area footer. Shell: phone-width column, bottom tab bar with a raised center Add button, safe-area padding. Global: `touch-action: manipulation`, no overscroll bounce, `interactive-widget=resizes-content`, portrait manifest.
+**Why:** The app is used on phones. shadcn defaults (32px controls, 14px text) are desktop density; fixing them once in `components/ui` beats per-screen overrides. Verified with headless Chrome screenshots at 360×740 and 390×844, light and dark.
+**Trade-off:** Re-adding a shadcn component with `--overwrite` resets these sizes; re-apply them (diff the file).
+
+## D18: Screens follow the shadcn skill rules (2026-12-13)
+**Decision:** Audited every screen against the shadcn skill rules and moved custom markup to components: `Alert` (`ErrorAlert`) for load/sign-in errors, `Collapsible` for the archived list, `ToggleGroup` for the color picker, `Avatar` for category icons, `InputGroup` addon for the category preview, `Field`/`FieldContent` switch rows, `SelectGroup`, `Card` composition on login, `Item` for the profile row, `Empty` for not-found, `Button` for the center Add. Icons inside components lost their size classes and use `data-icon`.
+Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertically centered, `variant="icon"` is a 40px muted tile with a 20px icon, and trailing icons in `ItemActions` are 20px and muted. The center Add button sizes its icon explicitly (`size-7`), the one allowed exception to the no-icon-size rule.
+**Why:** User asked that all UI be shadcn-conformant. Consistent composition keeps theming (incl. dark mode) and accessibility handled by the components.
