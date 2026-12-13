@@ -10,6 +10,7 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useMyProfile } from '@/features/profile/hooks'
+import { AppearanceSetting } from './AppearanceSetting'
 
 const links = [
   { to: '/settings/accounts', title: 'Accounts', description: 'Bank, cash, cards and wallets', icon: LandmarkIcon },
@@ -75,6 +76,8 @@ export function SettingsPage() {
           </Item>
         ))}
       </ItemGroup>
+
+      <AppearanceSetting />
 
       <Button
         variant="destructive"

@@ -68,3 +68,7 @@ Format: `## D<n>: <title> (<date>)`, then **Decision**, **Why**, and optionally 
 ## D14: Explicit least-privilege GRANTs (2026-12-13)
 **Decision:** Grant table, view and function privileges to `authenticated` only, per table, in migrations (`0002_grants.sql`). No `DELETE` where the app soft-deletes or archives; `anon` gets nothing; RPC `EXECUTE` revoked from `public`/`anon`.
 **Why:** The project does not auto-expose new tables to the Data API, so `0001` left every table at `42501`. Explicit grants are a second layer behind RLS.
+
+## D15: Dark theme with next-themes (2026-12-13)
+**Decision:** `next-themes` (`attribute="class"`, default `system`, localStorage key `theme`) instead of the hand-written Vite provider from the shadcn docs. An inline script in `index.html` sets the `dark` class before first paint, and the `theme-color` meta follows the resolved theme (teal in light, `#0a0a0a` in dark).
+**Why:** The shadcn `sonner` Toaster already reads `useTheme()` from next-themes, so one provider serves both. System mode follows the phone setting.

@@ -88,6 +88,7 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 - Import with the `@/` alias: `import { Button } from '@/components/ui/button'`. Class merging: `cn()` from `@/lib/utils`.
 - Use theme tokens (`bg-background`, `text-muted-foreground`, `text-primary`, `text-destructive`, `border`), not raw palette colors (`slate-500`, `red-600`). This keeps dark mode possible later.
 - Icons: `lucide-react` (`XxxIcon` names).
+- Dark mode: light/dark/system via `next-themes` (`src/components/ThemeProvider.tsx`, toggle in Settings → Appearance). It toggles the `dark` class on `<html>`. Every screen must work in both themes: use tokens, and use `dark:` variants only when a token can't express it. A user-chosen hex (category color) is shown as a translucent tint so it works on both backgrounds.
 - Patterns:
   - Forms: `Field`, `FieldLabel`, `FieldError` + `Input`/`Select`. Show field errors only after the first submit. Amounts use `AmountInput` (`value` text + `onValueChange(text, paise)`; seed with `paiseToInput`).
   - Create/edit forms live in a `Drawer` (`XxxFormDrawer`); the inner form is keyed by the record id so its state resets. The page keeps `{ open, record? }` state.
