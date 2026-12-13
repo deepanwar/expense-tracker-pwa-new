@@ -74,15 +74,19 @@ The single source of truth for what is done and what is next.
 
 ## Phase 4: Flat group + shared expenses
 
-- [ ] `useMyGroup()`: the single "Flat" group with its members (profiles)
-- [ ] Group setup screen: create the group, add the flatmate by email (`add_group_member`), and show the "they must sign in once first" error clearly
-- [ ] Shared expense form, payers section: one or more people with an amount each; account picker only on my own row
-- [ ] Shared expense form, split section: `equal` (checkbox per member) and `exact` (amount per member)
-- [ ] Live "remaining ₹X" for both the payers and the splits; Save stays disabled until both sum to the total
-- [ ] List and detail show "Rahul paid ₹X" for the other person, with no account
-- [ ] `group_expense` payload builder plus unit tests for the equal split (leftover paise rule)
+- [x] `useMyGroup()`: the single "Flat" group with its members (profiles)
+- [x] Group setup screen: create the group, add the flatmate by email (`add_group_member`), and show the "they must sign in once first" error clearly
+- [x] Shared expense form, payers section: one or more people with an amount each; account picker only on my own row
+- [x] Shared expense form, split section: `equal` (checkbox per member) and `exact` (amount per member)
+- [x] Live "remaining ₹X" for both the payers and the splits; Save stays disabled until both sum to the total
+- [x] List and detail show "Rahul paid ₹X" for the other person, with no account
+- [x] `group_expense` payload builder plus unit tests for the equal split (leftover paise rule)
 
 **Done when:** both users see the same bill; when the flatmate edits it, my account stays attached; `member_balances` shows the right net.
+
+- [x] `pnpm test`, `pnpm build`, `pnpm lint` pass
+- [ ] Manual: create the flat in Settings → Flat (needs the flatmate as a Google test user and signed in once before adding them)
+- [ ] Manual: add a shared bill each way (I paid / flatmate paid), edit it from the other account, check `member_balances`
 
 ## Phase 5: Balances, loans, settle-up
 
@@ -126,6 +130,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: Phase 4 code on branch `phase-4-shared-expenses`: flat group screen, shared expense form (single/multiple payers, equal/exact split, live remaining), shared edit, "Rahul paid ₹X · you owe ₹Y" list lines. Manual checks wait on the flatmate test user.
 - 2026-12-13: Phase 3 built: transaction list, add/edit form, category picker, soft delete, `lib/dates.ts`. Next: manual checks, then Phase 4.
 - 2026-12-13: shadcn conformance pass (D18).
 - 2026-12-13: Mobile-first pass (D17): phone-sized shadcn defaults, raised Add tab, safe areas, keyboard-aware viewport; checked screenshots at 360 and 390 widths.

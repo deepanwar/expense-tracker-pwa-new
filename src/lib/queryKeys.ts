@@ -7,6 +7,8 @@ export const qk = {
   /** Accounts with balances (account_balances view). */
   accountBalancesRoot: ['accountBalances'] as const,
   categoriesRoot: ['categories'] as const,
+  /** My flat group with members. */
+  groupRoot: ['group'] as const,
   transactionsRoot: ['transactions'] as const,
   transactionList: () => ['transactions', 'list'] as const,
   transaction: (id: string) => ['transactions', 'detail', id] as const,

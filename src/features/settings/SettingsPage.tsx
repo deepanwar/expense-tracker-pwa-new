@@ -1,4 +1,4 @@
-import { ChevronRightIcon, LandmarkIcon, LogOutIcon, TagIcon } from 'lucide-react'
+import { ChevronRightIcon, HomeIcon, LandmarkIcon, LogOutIcon, TagIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { signOut } from '@/auth/useSession'
@@ -8,22 +8,15 @@ import { Button } from '@/components/ui/button'
 import { Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
+import { initials } from '@/features/group/names'
 import { useMyProfile } from '@/features/profile/hooks'
 import { AppearanceSetting } from './AppearanceSetting'
 
 const links = [
+  { to: '/settings/group', title: 'Flat', description: 'Your flatmate and shared bills', icon: HomeIcon },
   { to: '/settings/accounts', title: 'Accounts', description: 'Bank, cash, cards and wallets', icon: LandmarkIcon },
   { to: '/settings/categories', title: 'Categories', description: 'Defaults and your own', icon: TagIcon },
 ] as const
-
-function initials(name: string) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]!.toUpperCase())
-    .join('')
-}
 
 export function SettingsPage() {
   const profile = useMyProfile()

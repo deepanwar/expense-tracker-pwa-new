@@ -14,8 +14,8 @@ export type TxnForDisplay = {
 
 /**
  * Signed amount for lists, from my side:
- * income +total; expense / shared expense -(my share). Loans and shared bills
- * get their own wording in Phase 4–5; until then, my share (0 if I have none).
+ * income +total; expense / shared expense -(my share). Loans get their own
+ * wording in Phase 5; until then, my share (0 if I have none).
  */
 export function myAmount(txn: TxnForDisplay, me: string): Paise {
   if (txn.type === 'income') return txn.total_amount
@@ -29,7 +29,33 @@ export function myAccountId(txn: TxnForDisplay, me: string): string | null {
   return txn.transaction_payers.find((p) => p.user_id === me && p.account_id)?.account_id ?? null
 }
 
-/** Phase 3 edits only personal transactions I own; shared ones come in Phase 4. */
+/** Expense or income of one person (no group, no other people). */
 export function isPersonal(txn: { type: TxnType }): txn is { type: 'expense' | 'income' } {
   return txn.type === 'expense' || txn.type === 'income'
+}
+
+/**
+ * One line for a shared bill, from my side, e.g.
+ * "Rahul paid ₹1,200 · you owe ₹600" or "You paid ₹1,200 · you lent ₹600".
+ * Accounts of other people are never shown (rule 4).
+ */
+export function describeShared(
+  txn: TxnForDisplay,
+  me: string,
+  nameOf: (userId: string) => string,
+  format: (paise: Paise) => string,
+): string {
+  const paidBy = new Map<string, Paise>()
+  for (const p of txn.transaction_payers) paidBy.set(p.user_id, (paidBy.get(p.user_id) ?? 0) + p.amount_paid)
+
+  const payers = [...paidBy.keys()]
+  const who =
+    payers.length === 1
+      ? `${payers[0] === me ? 'You' : nameOf(payers[0]!)} paid ${format(txn.total_amount)}`
+      : `${payers.map((u) => (u === me ? 'You' : nameOf(u))).join(' & ')} paid`
+
+  const myShare = txn.transaction_splits.find((s) => s.user_id === me)?.share_amount ?? 0
+  const net = (paidBy.get(me) ?? 0) - myShare
+  const mine = net > 0 ? `you lent ${format(net)}` : net < 0 ? `you owe ${format(-net)}` : 'settled'
+  return `${who} · ${mine}`
 }

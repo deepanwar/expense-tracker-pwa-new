@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { SearchXIcon, UsersIcon } from 'lucide-react'
+import { HandCoinsIcon, SearchXIcon } from 'lucide-react'
 import { useUser } from '@/auth/useSession'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { PageHeader } from '@/components/PageHeader'
@@ -9,6 +9,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { Skeleton } from '@/components/ui/skeleton'
 import { isPersonal, myAccountId } from './display'
 import { useTransaction } from './hooks'
+import { SharedExpenseLoader } from './SharedExpenseLoader'
 import { TransactionForm } from './TransactionForm'
 
 export function EditTransactionPage({ id }: { id: string }) {
@@ -45,11 +46,13 @@ export function EditTransactionPage({ id }: { id: string }) {
         </Empty>
       )}
 
-      {txn.data && (!isPersonal(txn.data) || txn.data.created_by !== me) && (
+      {txn.data?.type === 'group_expense' && <SharedExpenseLoader txn={txn.data} />}
+
+      {txn.data?.type === 'loan' && (
         <Alert>
-          <UsersIcon />
-          <AlertTitle>Shared transaction</AlertTitle>
-          <AlertDescription>Editing shared expenses and loans comes with the flat group (Phase 4).</AlertDescription>
+          <HandCoinsIcon />
+          <AlertTitle>Loan</AlertTitle>
+          <AlertDescription>Editing loans comes with balances and settle-up (Phase 5).</AlertDescription>
         </Alert>
       )}
 

@@ -1,12 +1,38 @@
+import { useNavigate } from '@tanstack/react-router'
 import { PageHeader } from '@/components/PageHeader'
+import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { emptyValues } from './formValues'
+import { SharedExpenseLoader } from './SharedExpenseLoader'
 import { TransactionForm } from './TransactionForm'
 
-export function AddTransactionPage({ type }: { type?: 'expense' | 'income' }) {
+export type AddMode = 'expense' | 'shared' | 'income'
+
+export function AddTransactionPage({ mode = 'expense' }: { mode?: AddMode }) {
+  const navigate = useNavigate()
+
   return (
-    <section>
+    <section className="flex flex-col gap-6">
       <PageHeader title="Add" backTo="/transactions" />
-      <TransactionForm key={type ?? 'expense'} initial={emptyValues(type)} />
+      {/* The mode lives in the URL (?type=), so each form starts fresh when it changes. */}
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        value={mode}
+        onValueChange={(next) => {
+          if (next === 'expense' || next === 'shared' || next === 'income') {
+            void navigate({ to: '/add', search: { type: next }, replace: true })
+          }
+        }}
+        aria-label="Type"
+        className="grid w-full grid-cols-3"
+        spacing={0}
+      >
+        <ToggleGroupItem value="expense">Expense</ToggleGroupItem>
+        <ToggleGroupItem value="shared">Shared</ToggleGroupItem>
+        <ToggleGroupItem value="income">Income</ToggleGroupItem>
+      </ToggleGroup>
+
+      {mode === 'shared' ? <SharedExpenseLoader /> : <TransactionForm key={mode} initial={emptyValues(mode)} />}
     </section>
   )
 }

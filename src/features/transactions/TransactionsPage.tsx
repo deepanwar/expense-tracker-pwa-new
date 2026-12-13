@@ -11,12 +11,13 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { useAccounts } from '@/features/accounts/hooks'
 import { CategoryIcon } from '@/features/categories/CategoryIcon'
+import { useMemberNames } from '@/features/group/hooks'
 import { useCategoryMap } from '@/features/categories/hooks'
 import { formatDayHeader } from '@/lib/dates'
 import { formatINR, sumPaise } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type { Transaction } from './api'
-import { myAccountId, myAmount } from './display'
+import { describeShared, myAccountId, myAmount } from './display'
 import { useTransactions } from './hooks'
 
 export function TransactionsPage() {
@@ -25,6 +26,8 @@ export function TransactionsPage() {
   const categories = useCategoryMap()
   const accounts = useAccounts()
   const accountNames = useMemo(() => new Map((accounts.data ?? []).map((a) => [a.id, a.name])), [accounts.data])
+  const memberNames = useMemberNames()
+  const nameOf = (userId: string) => memberNames.get(userId) ?? 'Someone'
 
   const days = useMemo(() => groupByDay(txns.data?.pages.flat() ?? []), [txns.data])
 
@@ -93,7 +96,11 @@ export function TransactionsPage() {
                 const category = t.category_id ? categories.get(t.category_id) : undefined
                 const accountId = myAccountId(t, me)
                 const amount = myAmount(t, me)
-                const subtitle = [category?.name, accountId && accountNames.get(accountId)].filter(Boolean).join(' · ')
+                // Shared bills say who paid; other people's accounts are never shown (rule 4).
+                const subtitle =
+                  t.type === 'group_expense'
+                    ? describeShared(t, me, nameOf, formatINR)
+                    : [category?.name, accountId && accountNames.get(accountId)].filter(Boolean).join(' · ')
                 return (
                   <Item key={t.id} asChild>
                     <Link to="/transactions/$id" params={{ id: t.id }}>
@@ -104,7 +111,12 @@ export function TransactionsPage() {
                         <ItemTitle className="w-full">
                           <span className="truncate">{t.description}</span>
                         </ItemTitle>
-                        {subtitle && <ItemDescription className="truncate">{subtitle}</ItemDescription>}
+                        {subtitle && (
+                          // Shared lines may wrap: "you owe ₹X" is the part that matters.
+                          <ItemDescription className={t.type === 'group_expense' ? 'line-clamp-2' : 'truncate'}>
+                            {subtitle}
+                          </ItemDescription>
+                        )}
                       </ItemContent>
                       <ItemActions>
                         <span className={cn('font-medium tabular-nums', amount > 0 && 'text-primary')}>

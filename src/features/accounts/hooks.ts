@@ -18,3 +18,9 @@ export function useSaveAccount() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.accountBalancesRoot }),
   })
 }
+
+/** True once accounts loaded and I have no active one. */
+export function useHasNoAccounts() {
+  const accounts = useAccounts()
+  return accounts.isSuccess && !accounts.data.some((a) => !a.is_archived)
+}
