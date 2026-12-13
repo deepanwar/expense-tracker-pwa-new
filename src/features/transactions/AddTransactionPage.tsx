@@ -2,10 +2,11 @@ import { useNavigate } from '@tanstack/react-router'
 import { PageHeader } from '@/components/PageHeader'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { emptyValues } from './formValues'
+import { LoanLoader } from './LoanLoader'
 import { SharedExpenseLoader } from './SharedExpenseLoader'
 import { TransactionForm } from './TransactionForm'
 
-export type AddMode = 'expense' | 'shared' | 'income'
+export type AddMode = 'expense' | 'shared' | 'income' | 'loan'
 
 export function AddTransactionPage({ mode = 'expense' }: { mode?: AddMode }) {
   const navigate = useNavigate()
@@ -19,20 +20,27 @@ export function AddTransactionPage({ mode = 'expense' }: { mode?: AddMode }) {
         variant="outline"
         value={mode}
         onValueChange={(next) => {
-          if (next === 'expense' || next === 'shared' || next === 'income') {
+          if (next === 'expense' || next === 'shared' || next === 'income' || next === 'loan') {
             void navigate({ to: '/add', search: { type: next }, replace: true })
           }
         }}
         aria-label="Type"
-        className="grid w-full grid-cols-3"
+        className="grid w-full grid-cols-4"
         spacing={0}
       >
         <ToggleGroupItem value="expense">Expense</ToggleGroupItem>
         <ToggleGroupItem value="shared">Shared</ToggleGroupItem>
         <ToggleGroupItem value="income">Income</ToggleGroupItem>
+        <ToggleGroupItem value="loan">Loan</ToggleGroupItem>
       </ToggleGroup>
 
-      {mode === 'shared' ? <SharedExpenseLoader /> : <TransactionForm key={mode} initial={emptyValues(mode)} />}
+      {mode === 'shared' ? (
+        <SharedExpenseLoader />
+      ) : mode === 'loan' ? (
+        <LoanLoader />
+      ) : (
+        <TransactionForm key={mode} initial={emptyValues(mode)} />
+      )}
     </section>
   )
 }

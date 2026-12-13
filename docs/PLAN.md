@@ -90,17 +90,20 @@ The single source of truth for what is done and what is next.
 
 ## Phase 5: Balances, loans, settle-up
 
-- [ ] Home balance card from `member_balances` (my row in the flat group, plus the `group_id IS NULL` loans row)
-- [ ] Loan form: lend (I pay from my account, the split is the flatmate) and borrow (the flatmate pays, the split is me)
-- [ ] Profile settings: `upi_id`, `preferred_upi_app`
-- [ ] `src/lib/upi.ts` + tests: build the `upi://pay` link, the Android intent URL per app, and amount formatting (`rupees.2dp`)
-- [ ] Settle-up page, Android: preferred app intent → `upi://pay` chooser → QR code + copy UPI ID
-- [ ] Settle-up page, iOS: QR code + UPI ID first
-- [ ] On return, ask "Did the payment go through?"; insert into `settlements` only after "Yes"
-- [ ] Manual settlement (cash / bank transfer) without UPI
+- [x] Home balance card from `member_balances` (my row in the flat group, plus the `group_id IS NULL` loans row)
+- [x] Loan form: lend (I pay from my account, the split is the flatmate) and borrow (the flatmate pays, the split is me)
+- [x] Profile settings: `upi_id`, `preferred_upi_app`
+- [x] `src/lib/upi.ts` + tests: build the `upi://pay` link, the Android intent URL per app, and amount formatting (`rupees.2dp`)
+- [x] Settle-up page, Android: preferred app intent → `upi://pay` chooser → QR code + copy UPI ID
+- [x] Settle-up page, iOS: QR code + UPI ID first
+- [x] On return, ask "Did the payment go through?"; insert into `settlements` only after "Yes"
+- [x] Manual settlement (cash / bank transfer) without UPI
 - [ ] Deploy to HTTPS (Vercel or Netlify); add the production URL to the Supabase Redirect URLs
 
 **Done when:** a real ₹1 UPI settlement between the two phones works end to end and both balance cards update.
+
+- [x] `pnpm test`, `pnpm build`, `pnpm lint` pass
+- [ ] Manual: real ₹1 UPI settlement between the two phones (needs the deploy and the flatmate signed in)
 
 ## Phase 6: Recurring transactions
 
@@ -130,6 +133,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: Phase 5 code on branch `phase-5-balances-settle`: home balance card, loans (Add → Loan), UPI settings, settle-up page (Android intent / chooser / QR, iOS QR first, confirm before recording), manual payments, payment history. Next: deploy to HTTPS, then the real ₹1 test.
 - 2026-12-13: Phase 4 code on branch `phase-4-shared-expenses`: flat group screen, shared expense form (single/multiple payers, equal/exact split, live remaining), shared edit, "Rahul paid ₹X · you owe ₹Y" list lines. Manual checks wait on the flatmate test user.
 - 2026-12-13: Phase 3 built: transaction list, add/edit form, category picker, soft delete, `lib/dates.ts`. Next: manual checks, then Phase 4.
 - 2026-12-13: shadcn conformance pass (D18).

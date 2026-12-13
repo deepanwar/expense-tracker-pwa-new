@@ -13,13 +13,14 @@ export const qk = {
   transactionList: () => ['transactions', 'list'] as const,
   transaction: (id: string) => ['transactions', 'detail', id] as const,
   memberBalancesRoot: ['memberBalances'] as const,
+  settlementsRoot: ['settlements'] as const,
   spendingRoot: ['spending'] as const,
 }
 
 /** Call after any write that moves money (transactions, settlements, recurring runs). */
 export function invalidateMoney(queryClient: QueryClient) {
   return Promise.all(
-    [qk.transactionsRoot, qk.accountBalancesRoot, qk.memberBalancesRoot, qk.spendingRoot].map((queryKey) =>
+    [qk.transactionsRoot, qk.accountBalancesRoot, qk.memberBalancesRoot, qk.settlementsRoot, qk.spendingRoot].map((queryKey) =>
       queryClient.invalidateQueries({ queryKey }),
     ),
   )

@@ -92,3 +92,13 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 **Decision:** "Paid by" is a toggle (each member, or "Multiple"). One payer pays the full total, so the common case needs no amounts. "Multiple" shows an amount per member, and I can add rows for more of my own accounts. Split is "Equally" (checkbox per member, live share preview) or "Exact amounts". Save stays disabled until payers and shares both add up to the total, with a live "₹X left" line under each. Bills saved as percent/shares (not made by this app) open as exact amounts. The Add page has one Expense / Shared / Income switch, kept in the URL (`/add?type=shared`).
 **Why:** Most flat bills have one payer and an equal split; the form should be two taps for that and still cover the multi-payer case the schema supports.
 
+## D20: Loans, settle-up and balance details (2026-12-13)
+**Decision:**
+- Loans are a fourth mode on the Add page (Expense / Shared / Income / Loan). The list shows them as "You lent Rahul ₹500" with a muted, unsigned amount, and they don't count in day totals (they are not spending).
+- The home card sums my `member_balances` rows (flat + `group_id` NULL) and names the one flatmate.
+- Settle-up (`/settle`): I owe → amount (editable for part payments) + "Paid from" account, then on Android "Pay with <preferred app>" (intent URL), "Choose another UPI app" (`upi://pay`) and a QR fallback; on iOS/desktop the QR code and UPI ID first. Tapping any of them opens "Did the payment go through?"; only "Yes" inserts the settlement, using the pre-generated id that was sent as the UPI `tr`.
+- They owe me → my own "pay me" QR (no amount, so they type it) and "Record a payment".
+- "Record a payment" covers cash, bank transfer, other and UPI done elsewhere. My account is required when I paid (it left my account) and optional when I received.
+- Payments are listed on `/settle`; tapping one offers a soft delete.
+**Why:** Matches the CLAUDE.md UPI flow, keeps account balances right, and keeps loans and settlements out of spending.
+

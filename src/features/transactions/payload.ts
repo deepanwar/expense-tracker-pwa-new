@@ -150,3 +150,48 @@ export function buildGroupExpensePayload(input: GroupExpenseInput): SaveTransact
     splits,
   }
 }
+
+export type LoanDirection = 'lent' | 'borrowed'
+
+/** What the loan form collects. */
+export type LoanInput = {
+  id?: string
+  me: string
+  /** The other person (the flatmate). */
+  otherId: string
+  /** The flat group (D8: loans between flatmates carry it). */
+  groupId: string | null
+  direction: LoanDirection
+  amount: Paise
+  /** My account; required when I lent (money left it). */
+  accountId: string | null
+  description: string
+  date: string
+  notes: string
+}
+
+/** Lend: I pay, the other person's share is all of it. Borrow: the reverse, no account on their row. */
+export function buildLoanPayload(input: LoanInput): SaveTransactionPayload {
+  if (!Number.isSafeInteger(input.amount) || input.amount <= 0) {
+    throw new Error('amount must be a positive integer in paise')
+  }
+  if (input.me === input.otherId) throw new Error('A loan needs two different people')
+  const lent = input.direction === 'lent'
+  if (lent && !input.accountId) throw new Error('Choose the account you paid from')
+  const [payer, borrower] = lent ? [input.me, input.otherId] : [input.otherId, input.me]
+
+  return {
+    ...(input.id ? { id: input.id } : {}),
+    type: 'loan',
+    group_id: input.groupId,
+    description: input.description.trim(),
+    total_amount: input.amount,
+    category_id: null,
+    account_id: null,
+    txn_date: input.date,
+    split_method: 'exact',
+    notes: input.notes.trim() || null,
+    payers: [{ user_id: payer, account_id: lent ? input.accountId : null, amount_paid: input.amount }],
+    splits: [{ user_id: borrower, split_value: null, share_amount: input.amount }],
+  }
+}

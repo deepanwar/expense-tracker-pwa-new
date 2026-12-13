@@ -5,6 +5,8 @@ export type Member = {
   name: string
   email: string | null
   avatarUrl: string | null
+  /** Shown to the flatmate on the settle-up page. */
+  upiId: string | null
 }
 
 export type Group = {
@@ -21,7 +23,7 @@ export type Group = {
 export async function getMyGroup(): Promise<Group | null> {
   const { data, error } = await supabase
     .from('groups')
-    .select('id, name, created_by, created_at, group_members ( joined_at, profiles ( id, full_name, email, avatar_url ) )')
+    .select('id, name, created_by, created_at, group_members ( joined_at, profiles ( id, full_name, email, avatar_url, upi_id ) )')
     .order('created_at')
     .limit(1)
     .maybeSingle()
@@ -30,7 +32,7 @@ export async function getMyGroup(): Promise<Group | null> {
   const members = [...data.group_members]
     .sort((a, b) => a.joined_at.localeCompare(b.joined_at))
     .flatMap((m) => (m.profiles ? [m.profiles] : []))
-    .map((p) => ({ id: p.id, name: p.full_name || p.email || 'Member', email: p.email, avatarUrl: p.avatar_url }))
+    .map((p) => ({ id: p.id, name: p.full_name || p.email || 'Member', email: p.email, avatarUrl: p.avatar_url, upiId: p.upi_id }))
   return { id: data.id, name: data.name, createdBy: data.created_by, members }
 }
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sumPaise } from '@/lib/money'
-import { describeShared, myAccountId, myAmount } from './display'
-import { buildGroupExpensePayload, buildPersonalPayload, type PersonalTxnInput } from './payload'
+import { describeLoan, describeShared, myAccountId, myAmount } from './display'
+import { buildGroupExpensePayload, buildLoanPayload, buildPersonalPayload, type PersonalTxnInput } from './payload'
 
 const base: PersonalTxnInput = {
   type: 'expense',
@@ -222,5 +222,55 @@ describe('describeShared', () => {
         fmt,
       ),
     ).toBe('You & Rahul paid · settled')
+  })
+})
+
+describe('buildLoanPayload', () => {
+  const loan = {
+    me: 'me',
+    otherId: 'mate',
+    groupId: 'flat',
+    direction: 'lent' as const,
+    amount: 50000,
+    accountId: 'bank',
+    description: ' Loan to Rahul ',
+    date: '2026-12-13',
+    notes: '',
+  }
+
+  it('lend: I pay from my account, the flatmate owes all of it (DATABASE.md example)', () => {
+    expect(buildLoanPayload(loan)).toEqual({
+      type: 'loan',
+      group_id: 'flat',
+      description: 'Loan to Rahul',
+      total_amount: 50000,
+      category_id: null,
+      account_id: null,
+      txn_date: '2026-12-13',
+      split_method: 'exact',
+      notes: null,
+      payers: [{ user_id: 'me', account_id: 'bank', amount_paid: 50000 }],
+      splits: [{ user_id: 'mate', split_value: null, share_amount: 50000 }],
+    })
+  })
+
+  it('borrow: the flatmate pays with no account, my share is all of it', () => {
+    const p = buildLoanPayload({ ...loan, direction: 'borrowed', accountId: 'bank' })
+    expect(p.payers).toEqual([{ user_id: 'mate', account_id: null, amount_paid: 50000 }])
+    expect(p.splits).toEqual([{ user_id: 'me', split_value: null, share_amount: 50000 }])
+  })
+
+  it('requires my account when I lend', () => {
+    expect(() => buildLoanPayload({ ...loan, accountId: null })).toThrow(/account/)
+  })
+
+  it('reads from my side in the list, and does not count as spending', () => {
+    const fmt = (p: number) => `₹${p / 100}`
+    const names = () => 'Rahul'
+    const p = buildLoanPayload(loan)
+    const txn = { ...p, transaction_payers: p.payers, transaction_splits: p.splits }
+    expect(describeLoan(txn, 'me', names, fmt)).toBe('You lent Rahul ₹500')
+    expect(describeLoan(txn, 'mate', () => 'Deepak', fmt)).toBe('Deepak lent you ₹500')
+    expect(myAmount(txn, 'me')).toBe(0)
   })
 })

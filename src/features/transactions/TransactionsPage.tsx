@@ -17,7 +17,7 @@ import { formatDayHeader } from '@/lib/dates'
 import { formatINR, sumPaise } from '@/lib/money'
 import { cn } from '@/lib/utils'
 import type { Transaction } from './api'
-import { describeShared, myAccountId, myAmount } from './display'
+import { describeLoan, describeShared, myAccountId, myAmount } from './display'
 import { useTransactions } from './hooks'
 
 export function TransactionsPage() {
@@ -89,7 +89,8 @@ export function TransactionsPage() {
           <section key={date} className="flex flex-col gap-1">
             <header className="flex items-baseline justify-between px-1 text-sm text-muted-foreground">
               <h2 className="font-medium">{formatDayHeader(date)}</h2>
-              <span className="tabular-nums">{formatSigned(dayTotal)}</span>
+              {/* A day with only loans has nothing to total. */}
+              {dayTotal !== 0 && <span className="tabular-nums">{formatSigned(dayTotal)}</span>}
             </header>
             <ItemGroup className="gap-0">
               {items.map((t) => {
@@ -100,12 +101,17 @@ export function TransactionsPage() {
                 const subtitle =
                   t.type === 'group_expense'
                     ? describeShared(t, me, nameOf, formatINR)
+                    : t.type === 'loan'
+                      ? describeLoan(t, me, nameOf, formatINR)
                     : [category?.name, accountId && accountNames.get(accountId)].filter(Boolean).join(' · ')
                 return (
                   <Item key={t.id} asChild>
                     <Link to="/transactions/$id" params={{ id: t.id }}>
                       <ItemMedia>
-                        <CategoryIcon icon={category?.icon ?? null} color={category?.color ?? null} />
+                        <CategoryIcon
+                          icon={t.type === 'loan' ? '🤝' : (category?.icon ?? null)}
+                          color={category?.color ?? null}
+                        />
                       </ItemMedia>
                       <ItemContent className="min-w-0">
                         <ItemTitle className="w-full">
@@ -119,9 +125,14 @@ export function TransactionsPage() {
                         )}
                       </ItemContent>
                       <ItemActions>
-                        <span className={cn('font-medium tabular-nums', amount > 0 && 'text-primary')}>
-                          {formatSigned(amount)}
-                        </span>
+                        {t.type === 'loan' ? (
+                          // Not spending: shown unsigned and muted, left out of the day total.
+                          <span className="tabular-nums text-muted-foreground">{formatINR(t.total_amount)}</span>
+                        ) : (
+                          <span className={cn('font-medium tabular-nums', amount > 0 && 'text-primary')}>
+                            {formatSigned(amount)}
+                          </span>
+                        )}
                       </ItemActions>
                     </Link>
                   </Item>

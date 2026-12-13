@@ -1,7 +1,6 @@
-import { WalletIcon } from 'lucide-react'
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
+import { BalanceCard } from '@/features/balances/BalanceCard'
 import { useMyProfile } from '@/features/profile/hooks'
 
 export function HomePage() {
@@ -19,15 +18,7 @@ export function HomePage() {
         <ErrorAlert title="Couldn’t load your profile" error={profile.error} onRetry={() => profile.refetch()} />
       )}
 
-      <Empty className="border border-dashed">
-        <EmptyHeader>
-          <EmptyMedia variant="icon">
-            <WalletIcon />
-          </EmptyMedia>
-          <EmptyTitle>Nothing here yet</EmptyTitle>
-          <EmptyDescription>Balances and recent activity will appear here.</EmptyDescription>
-        </EmptyHeader>
-      </Empty>
+      <BalanceCard />
     </section>
   )
 }

@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router'
-import { HandCoinsIcon, SearchXIcon } from 'lucide-react'
+import { SearchXIcon } from 'lucide-react'
 import { useUser } from '@/auth/useSession'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { PageHeader } from '@/components/PageHeader'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isPersonal, myAccountId } from './display'
 import { useTransaction } from './hooks'
+import { LoanLoader } from './LoanLoader'
 import { SharedExpenseLoader } from './SharedExpenseLoader'
 import { TransactionForm } from './TransactionForm'
 
@@ -48,13 +48,7 @@ export function EditTransactionPage({ id }: { id: string }) {
 
       {txn.data?.type === 'group_expense' && <SharedExpenseLoader txn={txn.data} />}
 
-      {txn.data?.type === 'loan' && (
-        <Alert>
-          <HandCoinsIcon />
-          <AlertTitle>Loan</AlertTitle>
-          <AlertDescription>Editing loans comes with balances and settle-up (Phase 5).</AlertDescription>
-        </Alert>
-      )}
+      {txn.data?.type === 'loan' && <LoanLoader txn={txn.data} />}
 
       {txn.data && isPersonal(txn.data) && txn.data.created_by === me && (
         <TransactionForm

@@ -1,0 +1,28 @@
+import { supabase } from '@/lib/supabase'
+import type { buildSettlement } from './settlement'
+
+/** Recent settlements I'm in (RLS), newest first. */
+export async function listSettlements() {
+  const { data, error } = await supabase
+    .from('settlements')
+    .select('id, group_id, from_user_id, to_user_id, amount, method, payment_app, settled_on, note, created_at')
+    .is('deleted_at', null)
+    .order('settled_on', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(50)
+  if (error) throw error
+  return data
+}
+
+export type Settlement = Awaited<ReturnType<typeof listSettlements>>[number]
+
+export async function insertSettlement(row: ReturnType<typeof buildSettlement>): Promise<void> {
+  const { error } = await supabase.from('settlements').insert(row)
+  if (error) throw error
+}
+
+/** Never hard-delete (rule 3). */
+export async function softDeleteSettlement(id: string): Promise<void> {
+  const { error } = await supabase.from('settlements').update({ deleted_at: new Date().toISOString() }).eq('id', id)
+  if (error) throw error
+}

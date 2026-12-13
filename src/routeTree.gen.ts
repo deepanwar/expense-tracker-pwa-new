@@ -14,10 +14,12 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppAddRouteImport } from './routes/_app/add'
 import { Route as AppReportsRouteImport } from './routes/_app/reports'
+import { Route as AppSettleRouteImport } from './routes/_app/settle'
 import { Route as AppSettingsIndexRouteImport } from './routes/_app/settings/index'
 import { Route as AppSettingsAccountsRouteImport } from './routes/_app/settings/accounts'
 import { Route as AppSettingsCategoriesRouteImport } from './routes/_app/settings/categories'
 import { Route as AppSettingsGroupRouteImport } from './routes/_app/settings/group'
+import { Route as AppSettingsUpiRouteImport } from './routes/_app/settings/upi'
 import { Route as AppTransactionsIndexRouteImport } from './routes/_app/transactions/index'
 import { Route as AppTransactionsIdRouteImport } from './routes/_app/transactions/$id'
 
@@ -45,6 +47,11 @@ const AppReportsRoute = AppReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettleRoute = AppSettleRouteImport.update({
+  id: '/settle',
+  path: '/settle',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSettingsIndexRoute = AppSettingsIndexRouteImport.update({
   id: '/settings/',
   path: '/settings/',
@@ -65,6 +72,11 @@ const AppSettingsGroupRoute = AppSettingsGroupRouteImport.update({
   path: '/settings/group',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsUpiRoute = AppSettingsUpiRouteImport.update({
+  id: '/settings/upi',
+  path: '/settings/upi',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTransactionsIndexRoute = AppTransactionsIndexRouteImport.update({
   id: '/transactions/',
   path: '/transactions/',
@@ -81,9 +93,11 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/add': typeof AppAddRoute
   '/reports': typeof AppReportsRoute
+  '/settle': typeof AppSettleRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/group': typeof AppSettingsGroupRoute
+  '/settings/upi': typeof AppSettingsUpiRoute
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/settings/': typeof AppSettingsIndexRoute
   '/transactions/': typeof AppTransactionsIndexRoute
@@ -92,10 +106,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/add': typeof AppAddRoute
   '/reports': typeof AppReportsRoute
+  '/settle': typeof AppSettleRoute
   '/': typeof AppIndexRoute
   '/settings/accounts': typeof AppSettingsAccountsRoute
   '/settings/categories': typeof AppSettingsCategoriesRoute
   '/settings/group': typeof AppSettingsGroupRoute
+  '/settings/upi': typeof AppSettingsUpiRoute
   '/transactions/$id': typeof AppTransactionsIdRoute
   '/settings': typeof AppSettingsIndexRoute
   '/transactions': typeof AppTransactionsIndexRoute
@@ -106,10 +122,12 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/add': typeof AppAddRoute
   '/_app/reports': typeof AppReportsRoute
+  '/_app/settle': typeof AppSettleRoute
   '/_app/': typeof AppIndexRoute
   '/_app/settings/accounts': typeof AppSettingsAccountsRoute
   '/_app/settings/categories': typeof AppSettingsCategoriesRoute
   '/_app/settings/group': typeof AppSettingsGroupRoute
+  '/_app/settings/upi': typeof AppSettingsUpiRoute
   '/_app/transactions/$id': typeof AppTransactionsIdRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/_app/transactions/': typeof AppTransactionsIndexRoute
@@ -121,9 +139,11 @@ export interface FileRouteTypes {
     | '/login'
     | '/add'
     | '/reports'
+    | '/settle'
     | '/settings/accounts'
     | '/settings/categories'
     | '/settings/group'
+    | '/settings/upi'
     | '/transactions/$id'
     | '/settings/'
     | '/transactions/'
@@ -132,10 +152,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/add'
     | '/reports'
+    | '/settle'
     | '/'
     | '/settings/accounts'
     | '/settings/categories'
     | '/settings/group'
+    | '/settings/upi'
     | '/transactions/$id'
     | '/settings'
     | '/transactions'
@@ -145,10 +167,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/add'
     | '/_app/reports'
+    | '/_app/settle'
     | '/_app/'
     | '/_app/settings/accounts'
     | '/_app/settings/categories'
     | '/_app/settings/group'
+    | '/_app/settings/upi'
     | '/_app/transactions/$id'
     | '/_app/settings/'
     | '/_app/transactions/'
@@ -196,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReportsRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settle': {
+      id: '/_app/settle'
+      path: '/settle'
+      fullPath: '/settle'
+      preLoaderRoute: typeof AppSettleRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/settings/': {
       id: '/_app/settings/'
       path: '/settings'
@@ -224,6 +255,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsGroupRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings/upi': {
+      id: '/_app/settings/upi'
+      path: '/settings/upi'
+      fullPath: '/settings/upi'
+      preLoaderRoute: typeof AppSettingsUpiRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/transactions/': {
       id: '/_app/transactions/'
       path: '/transactions'
@@ -244,10 +282,12 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppAddRoute: typeof AppAddRoute
   AppReportsRoute: typeof AppReportsRoute
+  AppSettleRoute: typeof AppSettleRoute
   AppIndexRoute: typeof AppIndexRoute
   AppSettingsAccountsRoute: typeof AppSettingsAccountsRoute
   AppSettingsCategoriesRoute: typeof AppSettingsCategoriesRoute
   AppSettingsGroupRoute: typeof AppSettingsGroupRoute
+  AppSettingsUpiRoute: typeof AppSettingsUpiRoute
   AppTransactionsIdRoute: typeof AppTransactionsIdRoute
   AppSettingsIndexRoute: typeof AppSettingsIndexRoute
   AppTransactionsIndexRoute: typeof AppTransactionsIndexRoute
@@ -256,10 +296,12 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppAddRoute: AppAddRoute,
   AppReportsRoute: AppReportsRoute,
+  AppSettleRoute: AppSettleRoute,
   AppIndexRoute: AppIndexRoute,
   AppSettingsAccountsRoute: AppSettingsAccountsRoute,
   AppSettingsCategoriesRoute: AppSettingsCategoriesRoute,
   AppSettingsGroupRoute: AppSettingsGroupRoute,
+  AppSettingsUpiRoute: AppSettingsUpiRoute,
   AppTransactionsIdRoute: AppTransactionsIdRoute,
   AppSettingsIndexRoute: AppSettingsIndexRoute,
   AppTransactionsIndexRoute: AppTransactionsIndexRoute,

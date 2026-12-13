@@ -14,11 +14,12 @@ export type TxnForDisplay = {
 
 /**
  * Signed amount for lists, from my side:
- * income +total; expense / shared expense -(my share). Loans get their own
- * wording in Phase 5; until then, my share (0 if I have none).
+ * income +total; expense / shared expense -(my share); loan 0 (see describeLoan).
  */
 export function myAmount(txn: TxnForDisplay, me: string): Paise {
   if (txn.type === 'income') return txn.total_amount
+  // A loan is not spending: it moves the balance with the other person, not my totals.
+  if (txn.type === 'loan') return 0
   const share = txn.transaction_splits.find((s) => s.user_id === me)?.share_amount ?? 0
   return -share
 }
@@ -58,4 +59,18 @@ export function describeShared(
   const net = (paidBy.get(me) ?? 0) - myShare
   const mine = net > 0 ? `you lent ${format(net)}` : net < 0 ? `you owe ${format(-net)}` : 'settled'
   return `${who} · ${mine}`
+}
+
+/** "You lent Rahul ₹500" / "Rahul lent you ₹500", from my side. */
+export function describeLoan(
+  txn: TxnForDisplay,
+  me: string,
+  nameOf: (userId: string) => string,
+  format: (paise: Paise) => string,
+): string {
+  const lender = txn.transaction_payers[0]?.user_id
+  const borrower = txn.transaction_splits[0]?.user_id
+  const amount = format(txn.total_amount)
+  if (lender === me) return `You lent ${borrower ? nameOf(borrower) : 'someone'} ${amount}`
+  return `${lender ? nameOf(lender) : 'Someone'} lent you ${amount}`
 }
