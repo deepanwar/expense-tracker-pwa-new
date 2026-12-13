@@ -9,7 +9,7 @@ The single source of truth for what is done and what is next.
 - Record any non-obvious choice in [DECISIONS.md](DECISIONS.md).
 - Add one line to the session log at the bottom at the end of each working session.
 
-**Status:** Phase 2 code done on branch `phase-2-accounts-categories`; waiting on manual checks. Phase 1 manual checks and the Phase 0 flatmate test user are still open.
+**Status:** Phase 3 code done on branch `phase-3-transactions` (branched from `phase-2-accounts-categories`); waiting on manual checks. Earlier manual checks and the Phase 0 flatmate test user are still open.
 
 ---
 
@@ -60,14 +60,17 @@ The single source of truth for what is done and what is next.
 
 ## Phase 3: Personal transactions + list
 
-- [ ] `src/features/transactions/api.ts`: `saveTransaction(payload)` wraps `supabase.rpc('save_transaction')`; `softDeleteTransaction(id)`
-- [ ] Payload builders for `expense` and `income` (see [DATABASE.md](DATABASE.md#payload-per-transaction-type))
-- [ ] Add form: type toggle (expense/income), amount, account, category, date (default today), description, notes
-- [ ] Transaction list: grouped by date, newest first, paginated; shows my share and the category icon
-- [ ] Tap a row to open `/transactions/$id` (route `_app/transactions/$id.tsx`) to edit (same form, passes `id`); delete with confirm (`AlertDialog`), then sets `deleted_at`
-- [ ] After any write, invalidate the `transactions`, `accountBalances`, `memberBalances` and `spending` queries
+- [x] `src/features/transactions/api.ts`: `saveTransaction(payload)` wraps `supabase.rpc('save_transaction')`; `softDeleteTransaction(id)`; `listTransactions(page)` / `getTransaction(id)` with embedded payers + splits
+- [x] Payload builders for `expense` and `income` (`payload.ts`, tested; `display.ts` for my amount/account) (see [DATABASE.md](DATABASE.md#payload-per-transaction-type))
+- [x] Add form (`/add`, `/add?type=income`): type toggle, amount, description, category (drawer grid picker), account, date (native picker, default today), notes
+- [x] Transaction list (`/transactions`): grouped by day with day totals, newest first, 30 per page with infinite scroll; shows my share, category icon, category · account
+- [x] Tap a row to open `/transactions/$id` (route `_app/transactions/$id.tsx`) to edit (same form, passes `id`); delete with confirm (`AlertDialog`), then sets `deleted_at`
+- [x] After any write, invalidate the `transactions`, `accountBalances`, `memberBalances` and `spending` queries
 
 **Done when:** an expense lowers the account balance, income raises it, edits persist, and a deleted row disappears from the list and the balances.
+
+- [x] `pnpm test` (51), `pnpm build`, `pnpm lint` pass; list and form checked in screenshots at 360px (light/dark)
+- [ ] Manual: add an expense and an income; check the account balances move; edit one; delete one (gone from list and balance)
 
 ## Phase 4: Flat group + shared expenses
 
@@ -123,6 +126,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-13: Phase 3 built: transaction list, add/edit form, category picker, soft delete, `lib/dates.ts`. Next: manual checks, then Phase 4.
 - 2026-12-13: shadcn conformance pass (D18).
 - 2026-12-13: Mobile-first pass (D17): phone-sized shadcn defaults, raised Add tab, safe areas, keyboard-aware viewport; checked screenshots at 360 and 390 widths.
 - 2026-12-13: Committed Phase 2 (`f598bd6`). Added dark theme (D15). Switched to TanStack Router (D16).

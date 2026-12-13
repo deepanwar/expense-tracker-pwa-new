@@ -8,6 +8,8 @@ export const qk = {
   accountBalancesRoot: ['accountBalances'] as const,
   categoriesRoot: ['categories'] as const,
   transactionsRoot: ['transactions'] as const,
+  transactionList: () => ['transactions', 'list'] as const,
+  transaction: (id: string) => ['transactions', 'detail', id] as const,
   memberBalancesRoot: ['memberBalances'] as const,
   spendingRoot: ['spending'] as const,
 }

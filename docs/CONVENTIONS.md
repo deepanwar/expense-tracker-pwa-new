@@ -91,7 +91,7 @@ Each feature folder owns its own `api.ts` (raw Supabase calls), `hooks.ts` (TanS
 
 ## Dates
 
-- `txn_date` is a plain `date` (`YYYY-MM-DD`) in local time. Build it from local date parts, not `toISOString()` (that shifts to UTC and can change the day in IST).
+- `txn_date` is a plain `date` (`YYYY-MM-DD`) in local time. Use `@/lib/dates` (`todayISO`, `toISODate`, `parseISODate`, `formatDayHeader`), never `toISOString()` (that shifts to UTC and can change the day in IST).
 - Timestamps (`created_at`, `deleted_at`) are ISO strings.
 
 ## UI
