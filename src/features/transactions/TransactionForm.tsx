@@ -1,4 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
+import { UsersIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/auth/useSession'
@@ -28,10 +29,12 @@ type Props = {
   initial: PersonalTxnValues
   /** Set when the form edits a recurring rule's template. */
   template?: TemplateMode
+  /** Offers "Make this a shared expense"; gets the form as typed, including unsaved edits. */
+  onMakeShared?: (values: PersonalTxnValues) => void
 }
 
 /** Add/edit form for a personal expense or income. Saves through save_transaction. */
-export function TransactionForm({ id, initial, template }: Props) {
+export function TransactionForm({ id, initial, template, onMakeShared }: Props) {
   const user = useUser()
   const navigate = useNavigate()
   const save = useSaveTransaction()
@@ -163,6 +166,18 @@ export function TransactionForm({ id, initial, template }: Props) {
           {(template ? template.pending : save.isPending) && <Spinner data-icon="inline-start" />}
           {template ? template.submitLabel : id ? 'Save changes' : type === 'income' ? 'Add income' : 'Add expense'}
         </Button>
+        {onMakeShared && (
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            disabled={save.isPending}
+            onClick={() => onMakeShared({ type, amount, description, categoryId, accountId, date, notes })}
+          >
+            <UsersIcon data-icon="inline-start" />
+            Make this a shared expense
+          </Button>
+        )}
         {id && !template && <DeleteTransactionButton id={id} />}
       </div>
     </form>

@@ -7,11 +7,19 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMyGroup } from '@/features/group/hooks'
 import type { Transaction } from './api'
+import type { PersonalTxnValues } from './formValues'
 import { SharedExpenseForm } from './SharedExpenseForm'
-import { emptySharedValues, sharedValuesFromTxn } from './sharedForm'
+import { emptySharedValues, sharedValuesFromPersonal, sharedValuesFromTxn } from './sharedForm'
 
-/** Waits for the flat group, then opens the shared form (new, or editing `txn`). */
-export function SharedExpenseLoader({ txn }: { txn?: Transaction }) {
+type Props = {
+  /** Set when editing a shared bill. */
+  txn?: Transaction
+  /** Set when turning a saved personal expense into a shared one. */
+  convert?: { id: string; values: PersonalTxnValues }
+}
+
+/** Waits for the flat group, then opens the shared form (new, editing `txn`, or converting). */
+export function SharedExpenseLoader({ txn, convert }: Props) {
   const me = useUser().id
   const group = useMyGroup()
 
@@ -51,11 +59,18 @@ export function SharedExpenseLoader({ txn }: { txn?: Transaction }) {
 
   return (
     <SharedExpenseForm
-      key={txn?.id ?? 'new'}
-      id={txn?.id}
+      key={txn?.id ?? convert?.id ?? 'new'}
+      id={txn?.id ?? convert?.id}
+      converting={!!convert}
       groupId={groupId}
       members={members}
-      initial={txn ? sharedValuesFromTxn(txn, me, memberIds) : emptySharedValues(me, memberIds)}
+      initial={
+        txn
+          ? sharedValuesFromTxn(txn, me, memberIds)
+          : convert
+            ? sharedValuesFromPersonal(convert.values, me, memberIds)
+            : emptySharedValues(me, memberIds)
+      }
     />
   )
 }

@@ -126,3 +126,7 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 **Decision:** `.github/workflows/deploy.yml` lints, tests, builds and deploys `main` to `https://deepanwar.github.io/expense-tracker-pwa-new/`. The workflow sets `BASE_PATH`, which drives Vite's `base`, the router `basepath`, the manifest `start_url`/`scope` and the OAuth `redirectTo`; local dev stays at `/`. `index.html` is copied to `404.html` so deep links open the app. The Supabase URL and anon key come from repository variables (they are public in the bundle anyway; RLS protects the data).
 **Why:** User chose GitHub Pages over Vercel/Netlify.
 **Trade-off:** Deep links return HTTP 404 on the first visit (the app still loads; afterwards the service worker serves them). New static asset URLs in JSX must use `import.meta.env.BASE_URL`, not a leading `/`. Pages needs a public repo or a paid GitHub plan.
+
+## D24: Make a personal expense shared (2026-12-16)
+**Decision:** Editing my own personal expense offers "Make this a shared expense". It opens the shared form with the values as typed (equal split, I paid), warns that the flatmate will see the details, and saves through `save_transaction` with the same `id`, so the bill keeps its history and is never counted twice. Nothing is written until Save. Income can't be converted, and there is no shared → personal button.
+**Why:** Old entries are often added as personal first; deleting and retyping them is tedious. The RPC already supports changing the type, so no migration was needed.

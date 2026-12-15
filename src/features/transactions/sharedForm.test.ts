@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { emptySharedValues, payersOf, sharedTotals, sharedValuesFromTxn, splitOf } from './sharedForm'
+import { buildGroupExpensePayload } from './payload'
+import { emptySharedValues, payersOf, sharedTotals, sharedValuesFromPersonal, sharedValuesFromTxn, splitOf } from './sharedForm'
 
 const members = ['mate', 'me']
 
@@ -38,6 +39,48 @@ describe('shared form state', () => {
         { userId: 'mate', amount: 0 },
       ],
     })
+  })
+
+  it('turns a personal expense into a shared one, keeping its id and details', () => {
+    const v = sharedValuesFromPersonal(
+      {
+        type: 'expense',
+        amount: 100001,
+        description: 'Groceries',
+        categoryId: 'groc',
+        accountId: 'card',
+        date: '2026-11-03',
+        notes: 'weekly',
+      },
+      'me',
+      members,
+    )
+    const payload = buildGroupExpensePayload({
+      id: 'txn',
+      me: 'me',
+      groupId: 'flat',
+      amount: 100001,
+      description: v.description,
+      categoryId: v.categoryId,
+      date: v.date,
+      notes: v.notes,
+      payers: payersOf(v, 'me', 100001),
+      split: splitOf(v, ['me', 'mate']),
+    })
+    expect(v.amountText).toBe('1000.01')
+    expect(payload).toMatchObject({
+      id: 'txn',
+      type: 'group_expense',
+      group_id: 'flat',
+      category_id: 'groc',
+      txn_date: '2026-11-03',
+      notes: 'weekly',
+      payers: [{ user_id: 'me', account_id: 'card', amount_paid: 100001 }],
+    })
+    expect(payload.splits.map((s) => [s.user_id, s.share_amount])).toEqual([
+      ['me', 50001],
+      ['mate', 50000],
+    ])
   })
 
   it('reopens a saved bill: flatmate paid, equal split', () => {

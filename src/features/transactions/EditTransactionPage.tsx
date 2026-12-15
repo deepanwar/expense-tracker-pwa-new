@@ -1,12 +1,15 @@
 import { Link } from '@tanstack/react-router'
-import { SearchXIcon } from 'lucide-react'
+import { SearchXIcon, UsersIcon } from 'lucide-react'
+import { useState } from 'react'
 import { useUser } from '@/auth/useSession'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { PageHeader } from '@/components/PageHeader'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { isPersonal, myAccountId } from './display'
+import type { PersonalTxnValues } from './formValues'
 import { useTransaction } from './hooks'
 import { LoanLoader } from './LoanLoader'
 import { SharedExpenseLoader } from './SharedExpenseLoader'
@@ -15,6 +18,9 @@ import { TransactionForm } from './TransactionForm'
 export function EditTransactionPage({ id }: { id: string }) {
   const me = useUser().id
   const txn = useTransaction(id)
+  // Making a personal expense shared: the form as typed moves to the shared form. Nothing is saved until Save.
+  const [draft, setDraft] = useState<PersonalTxnValues | null>(null)
+  const [converting, setConverting] = useState(false)
 
   return (
     <section>
@@ -50,19 +56,47 @@ export function EditTransactionPage({ id }: { id: string }) {
 
       {txn.data?.type === 'loan' && <LoanLoader txn={txn.data} />}
 
-      {txn.data && isPersonal(txn.data) && txn.data.created_by === me && (
+      {txn.data && isPersonal(txn.data) && txn.data.created_by === me && !converting && (
         <TransactionForm
           id={txn.data.id}
-          initial={{
-            type: txn.data.type,
-            amount: txn.data.total_amount,
-            description: txn.data.description,
-            categoryId: txn.data.category_id,
-            accountId: myAccountId(txn.data, me),
-            date: txn.data.txn_date,
-            notes: txn.data.notes ?? '',
-          }}
+          initial={
+            draft ?? {
+              type: txn.data.type,
+              amount: txn.data.total_amount,
+              description: txn.data.description,
+              categoryId: txn.data.category_id,
+              accountId: myAccountId(txn.data, me),
+              date: txn.data.txn_date,
+              notes: txn.data.notes ?? '',
+            }
+          }
+          onMakeShared={
+            txn.data.type === 'expense'
+              ? (values) => {
+                  setDraft(values)
+                  setConverting(true)
+                  window.scrollTo(0, 0)
+                }
+              : undefined
+          }
         />
+      )}
+
+      {txn.data && isPersonal(txn.data) && txn.data.created_by === me && converting && draft && (
+        <div className="flex flex-col gap-6">
+          <Alert>
+            <UsersIcon />
+            <AlertTitle>Your flatmate will see this expense</AlertTitle>
+            <AlertDescription>
+              They can see and edit the description, amount, date, category and notes, but not your account. Nothing
+              changes until you save.
+            </AlertDescription>
+          </Alert>
+          <SharedExpenseLoader convert={{ id: txn.data.id, values: draft }} />
+          <Button type="button" variant="ghost" size="lg" onClick={() => setConverting(false)}>
+            Keep it personal
+          </Button>
+        </div>
       )}
     </section>
   )

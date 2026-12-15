@@ -4,6 +4,7 @@
 import { todayISO } from '@/lib/dates'
 import { paiseToInput, parseRupees, splitEqual, sumPaise, type Paise } from '@/lib/money'
 import type { TxnForDisplay } from './display'
+import type { PersonalTxnValues } from './formValues'
 import type { PayerInput, SplitInput } from './payload'
 
 export type PayerRow = { key: string; userId: string; accountId: string | null; text: string }
@@ -51,6 +52,19 @@ export function emptySharedValues(me: string, memberIds: readonly string[]): Sha
     splitMethod: 'equal',
     equalIds: ids,
     exactText: {},
+  }
+}
+
+/** Turn a personal expense into a shared one: I paid it all, split equally until changed. */
+export function sharedValuesFromPersonal(p: PersonalTxnValues, me: string, memberIds: readonly string[]): SharedValues {
+  return {
+    ...emptySharedValues(me, memberIds),
+    amountText: p.amount ? paiseToInput(p.amount) : '',
+    description: p.description,
+    categoryId: p.categoryId,
+    accountId: p.accountId,
+    date: p.date,
+    notes: p.notes,
   }
 }
 

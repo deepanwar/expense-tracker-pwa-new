@@ -41,12 +41,14 @@ type Props = {
   groupId: string
   members: Member[]
   initial: SharedValues
+  /** Set when `id` is a personal expense being made shared. */
+  converting?: boolean
   /** Set when the form edits a recurring rule's template. */
   template?: TemplateMode
 }
 
 /** Add/edit a shared flat expense: who paid (one or more people) and how it splits. */
-export function SharedExpenseForm({ id, groupId, members, initial, template }: Props) {
+export function SharedExpenseForm({ id, groupId, members, initial, converting, template }: Props) {
   const me = useUser().id
   const navigate = useNavigate()
   const save = useSaveTransaction()
@@ -112,7 +114,7 @@ export function SharedExpenseForm({ id, groupId, members, initial, template }: P
     if (template) return template.onSubmit(payload)
     save.mutate(payload, {
       onSuccess: () => {
-        toast.success(id ? 'Shared expense updated' : 'Shared expense added')
+        toast.success(converting ? 'Now a shared expense' : id ? 'Shared expense updated' : 'Shared expense added')
         void navigate({ to: '/transactions' })
       },
       onError: (err) => toast.error(friendlyError(err)),
@@ -343,9 +345,9 @@ export function SharedExpenseForm({ id, groupId, members, initial, template }: P
       <div className="flex flex-col gap-2">
         <Button type="submit" size="lg" disabled={(template ? template.pending : save.isPending) || !balanced}>
           {(template ? template.pending : save.isPending) && <Spinner data-icon="inline-start" />}
-          {template ? template.submitLabel : id ? 'Save changes' : 'Add shared expense'}
+          {template ? template.submitLabel : converting ? 'Save as shared expense' : id ? 'Save changes' : 'Add shared expense'}
         </Button>
-        {id && !template && <DeleteTransactionButton id={id} />}
+        {id && !converting && !template && <DeleteTransactionButton id={id} />}
       </div>
     </form>
   )

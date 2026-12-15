@@ -88,6 +88,11 @@ The single source of truth for what is done and what is next.
 - [ ] Manual: create the flat in Settings → Flat (needs the flatmate as a Google test user and signed in once before adding them)
 - [ ] Manual: add a shared bill each way (I paid / flatmate paid), edit it from the other account, check `member_balances`
 
+Added after the MVP build:
+
+- [x] "Make this a shared expense" on the edit screen of a personal expense (D24)
+- [ ] Manual: convert a personal expense; the account balance stays the same, the flatmate balance and Reports change
+
 ## Phase 5: Balances, loans, settle-up
 
 - [x] Home balance card from `member_balances` (my row in the flat group, plus the `group_id IS NULL` loans row)
@@ -141,6 +146,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-16: Live on GitHub Pages. Added "Make this a shared expense" (D24). Next: confirm Google sign-in on the live site, then the manual checks.
 - 2026-12-15: GitHub Pages setup (D23): configurable base path, deploy workflow, 404 fallback for deep links. Next: enable Pages, set the repository variables, add the Supabase redirect URL, then the manual checks.
 - 2026-12-13: Phase 7 code on branch `phase-7-reports`: Reports (month picker, my-share total vs last month, ranked category bars, All/Personal/Shared), Activity search + filters in the URL, CSV export of transactions and settlements. Next: manual checks, deploy, the real ₹1 UPI test.
 - 2026-12-13: Phase 6 code on branch `phase-6-recurring`: migration 0003 applied (own rules only, local date, per-rule errors, no month drift), Settings → Recurring list with pause/resume, rule editor reusing the transaction forms, run on app open. Next: manual backfill check, then Phase 7.
