@@ -6,8 +6,12 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// '/' locally; the GitHub Pages workflow sets BASE_PATH to '/<repo>/' (D23).
+const base = process.env.BASE_PATH || '/'
+
 // https://vite.dev/config/
 export default defineConfig({
+  base,
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
@@ -27,8 +31,8 @@ export default defineConfig({
         background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -38,7 +42,8 @@ export default defineConfig({
       workbox: {
         // App shell only (D7): no runtime caching, so Supabase API calls always hit the network.
         globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest}'],
-        navigateFallback: '/index.html',
+        // Relative to the service worker, so it matches the precache entry under any base path.
+        navigateFallback: 'index.html',
       },
     }),
   ],

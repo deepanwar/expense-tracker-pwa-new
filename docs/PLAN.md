@@ -98,7 +98,7 @@ The single source of truth for what is done and what is next.
 - [x] Settle-up page, iOS: QR code + UPI ID first
 - [x] On return, ask "Did the payment go through?"; insert into `settlements` only after "Yes"
 - [x] Manual settlement (cash / bank transfer) without UPI
-- [ ] Deploy to HTTPS (Vercel or Netlify); add the production URL to the Supabase Redirect URLs
+- [ ] Deploy to HTTPS on GitHub Pages (D23; base path and `.github/workflows/deploy.yml` are ready): enable Pages, set the two `VITE_SUPABASE_*` repository variables, add `https://deepanwar.github.io/expense-tracker-pwa-new/` to the Supabase Redirect URLs
 
 **Done when:** a real ₹1 UPI settlement between the two phones works end to end and both balance cards update.
 
@@ -141,6 +141,7 @@ See "Deliberately out of the MVP" and "Later growth ideas" in [../CLAUDE.md](../
 
 One line per session: date, what was done, what is next.
 
+- 2026-12-15: GitHub Pages setup (D23): configurable base path, deploy workflow, 404 fallback for deep links. Next: enable Pages, set the repository variables, add the Supabase redirect URL, then the manual checks.
 - 2026-12-13: Phase 7 code on branch `phase-7-reports`: Reports (month picker, my-share total vs last month, ranked category bars, All/Personal/Shared), Activity search + filters in the URL, CSV export of transactions and settlements. Next: manual checks, deploy, the real ₹1 UPI test.
 - 2026-12-13: Phase 6 code on branch `phase-6-recurring`: migration 0003 applied (own rules only, local date, per-rule errors, no month drift), Settings → Recurring list with pause/resume, rule editor reusing the transaction forms, run on app open. Next: manual backfill check, then Phase 7.
 - 2026-12-13: Phase 5 code on branch `phase-5-balances-settle`: home balance card, loans (Add → Loan), UPI settings, settle-up page (Android intent / chooser / QR, iOS QR first, confirm before recording), manual payments, payment history. Next: deploy to HTTPS, then the real ₹1 test.

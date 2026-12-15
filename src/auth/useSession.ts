@@ -27,7 +27,7 @@ export function useUser(): User {
 export function signInWithGoogle() {
   return supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin },
+    options: { redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin).href },
   })
 }
 

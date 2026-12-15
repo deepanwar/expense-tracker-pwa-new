@@ -121,3 +121,8 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 - CSV: UTF-8 with BOM, CRLF, RFC 4180 quoting, amounts as plain rupees with 2 decimals, formula-like text prefixed with `'`. Transactions are written from my side (I paid, my share, net, my account, who paid); other people's accounts are never written (rule 4). The export sits on the Reports page.
 **Why:** Smallest bundle and the clearest form on a phone; URL state makes filters shareable and back-button friendly.
 
+
+## D23: Host on GitHub Pages (2026-12-15)
+**Decision:** `.github/workflows/deploy.yml` lints, tests, builds and deploys `main` to `https://deepanwar.github.io/expense-tracker-pwa-new/`. The workflow sets `BASE_PATH`, which drives Vite's `base`, the router `basepath`, the manifest `start_url`/`scope` and the OAuth `redirectTo`; local dev stays at `/`. `index.html` is copied to `404.html` so deep links open the app. The Supabase URL and anon key come from repository variables (they are public in the bundle anyway; RLS protects the data).
+**Why:** User chose GitHub Pages over Vercel/Netlify.
+**Trade-off:** Deep links return HTTP 404 on the first visit (the app still loads; afterwards the service worker serves them). New static asset URLs in JSX must use `import.meta.env.BASE_URL`, not a leading `/`. Pages needs a public repo or a paid GitHub plan.

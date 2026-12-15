@@ -26,7 +26,7 @@ export function LoginPage() {
     <main className="flex min-h-dvh items-center justify-center px-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <img src="/pwa-192x192.png" alt="" className="mx-auto mb-2 size-16 rounded-2xl" />
+          <img src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" className="mx-auto mb-2 size-16 rounded-2xl" />
           <CardTitle className="text-2xl">Expense Tracker</CardTitle>
           <CardDescription>Personal and flat expenses in one place</CardDescription>
         </CardHeader>
