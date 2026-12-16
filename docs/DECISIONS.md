@@ -140,5 +140,6 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 - `?group=` on `/add` and `/transactions/$id` picks the group and returns there after saving.
 - Migration 0004 makes `save_transaction` the only write path (SECURITY DEFINER with all checks inside, direct table writes revoked), and limits recurring rule edits to their creator and settlements to people in the group.
 **Why:** The user wants trips and other groups next to the flat. Trusting every member with direct row writes was only fine for two people.
+- The Group field is always shown, even with one group, and lists every active group with its people (names can repeat). A group with only me can be picked, but Save stays off until someone joins. The first version hid both cases, and bills went to another group unnoticed.
 **Not included:** removing members, leaving a group, roles, invite links. A new member must be a Google test user and have signed in once.
 **Replaces:** the single-flat parts of D8, D19 and D20.

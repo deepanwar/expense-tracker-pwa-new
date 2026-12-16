@@ -10,9 +10,14 @@ export function useGroups() {
   return useQuery({ queryKey: qk.groupsRoot, queryFn: listGroups, staleTime: 5 * 60_000 })
 }
 
-/** Groups a new bill can go into: active, with someone to share with. */
-export function shareableGroups(groups: readonly Group[]): Group[] {
-  return groups.filter((g) => !g.archived && g.members.length > 1)
+/** Groups a bill can go into: every active one, plus the one it is already in (`current`). */
+export function groupChoices(groups: readonly Group[], current?: string | null): Group[] {
+  return groups.filter((g) => !g.archived || g.id === current)
+}
+
+/** The group a form starts with: the wanted one, else the first with someone to share with. */
+export function startGroup(choices: readonly Group[], wanted?: string | null): Group | undefined {
+  return choices.find((g) => g.id === wanted) ?? choices.find((g) => g.members.length > 1) ?? choices[0]
 }
 
 /** userId -> display name ("You" for me, first name for others), across all my groups. */

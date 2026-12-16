@@ -63,6 +63,9 @@ export function SharedExpenseForm({ id, groups, initialGroupId, initial, convert
   const [submitted, setSubmitted] = useState(false)
   const set = <K extends keyof SharedValues>(key: K, value: SharedValues[K]) => setV((s) => ({ ...s, [key]: value }))
 
+  // Nobody to share with yet: GroupField says so, and Save stays off.
+  const alone = members.length < 2
+
   // Members plus anyone on the bill who has since left, me first.
   const ids = orderMembers(me, [...new Set([...members.map((m) => m.id), ...v.payerRows.map((r) => r.userId)])])
   const nameOf = (userId: string) =>
@@ -97,7 +100,7 @@ export function SharedExpenseForm({ id, groups, initialGroupId, initial, convert
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setSubmitted(true)
-    if (!balanced || Object.values(errors).some(Boolean)) return
+    if (alone || !balanced || Object.values(errors).some(Boolean)) return
     let payload
     try {
       payload = buildGroupExpensePayload({
@@ -378,7 +381,7 @@ export function SharedExpenseForm({ id, groups, initialGroupId, initial, convert
       </FieldGroup>
 
       <div className="flex flex-col gap-2">
-        <Button type="submit" size="lg" disabled={(template ? template.pending : save.isPending) || !balanced}>
+        <Button type="submit" size="lg" disabled={(template ? template.pending : save.isPending) || !balanced || alone}>
           {(template ? template.pending : save.isPending) && <Spinner data-icon="inline-start" />}
           {template ? template.submitLabel : converting ? 'Save as shared expense' : id ? 'Save changes' : 'Add shared expense'}
         </Button>

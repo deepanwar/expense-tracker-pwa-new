@@ -4,7 +4,7 @@ import { ErrorAlert } from '@/components/ErrorAlert'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Group } from '@/features/group/api'
-import { shareableGroups, useGroups, useMemberNames } from '@/features/group/hooks'
+import { groupChoices, startGroup, useGroups, useMemberNames } from '@/features/group/hooks'
 import { NoGroupAlert } from '@/features/group/NoGroupAlert'
 import { todayISO } from '@/lib/dates'
 import { formatINR, paiseToInput } from '@/lib/money'
@@ -60,14 +60,14 @@ export function LoanLoader({ txn, groupId }: { txn?: Transaction; groupId?: stri
     )
   }
 
-  const groups = shareableGroups(query.data).map(toChoice)
-  const start = groups.find((g) => g.id === groupId) ?? groups[0]
+  const groups = groupChoices(query.data)
+  const start = startGroup(groups, groupId)
   if (!start) return <NoGroupAlert />
   return (
     <LoanForm
-      groups={groups}
+      groups={groups.map(toChoice)}
       initialGroupId={start.id}
-      initialOtherId={start.others[0]!.id}
+      initialOtherId={null}
       initial={{ direction: 'lent', amountText: '', accountId: null, description: '', date: todayISO(), notes: '' }}
     />
   )

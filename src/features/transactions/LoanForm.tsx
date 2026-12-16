@@ -40,7 +40,7 @@ type Props = {
   groups: readonly LoanGroup[]
   initialGroupId: string | null
   /** The other person on the loan. */
-  initialOtherId: string
+  initialOtherId: string | null
   initial: LoanValues
 }
 
@@ -54,8 +54,8 @@ export function LoanForm({ id, groups, initialGroupId, initialOtherId, initial }
   const [otherId, setOtherId] = useState(initialOtherId)
   const others = groups.find((g) => g.id === groupId)?.others ?? []
   // Changing the group can leave the chosen person behind.
-  const other = others.find((o) => o.id === otherId) ?? others[0]!
-  const name = firstName(other.name)
+  const other = others.find((o) => o.id === otherId) ?? others[0]
+  const name = other ? firstName(other.name) : ''
 
   const [v, setV] = useState(initial)
   const [submitted, setSubmitted] = useState(false)
@@ -73,7 +73,7 @@ export function LoanForm({ id, groups, initialGroupId, initialOtherId, initial }
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setSubmitted(true)
-    if (Object.values(errors).some(Boolean)) return
+    if (!other || Object.values(errors).some(Boolean)) return
     const payload = buildLoanPayload({
       id,
       me,
@@ -96,18 +96,24 @@ export function LoanForm({ id, groups, initialGroupId, initialOtherId, initial }
     })
   }
 
+  const groupField = (
+    <GroupField
+      id="loan-group"
+      groups={groups.flatMap((g) => (g.id ? [{ id: g.id, name: g.name, members: g.others }] : []))}
+      value={groupId ?? ''}
+      onChange={setGroupId}
+    />
+  )
+  // Only me in this group: nothing to fill in until someone joins. Typed values are kept.
+  if (!other) return <FieldGroup>{groupField}</FieldGroup>
+
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       {lent && noAccounts && <NoAccountsAlert />}
 
-      {(groups.length > 1 || others.length > 1) && (
+      {(groupId || others.length > 1) && (
         <FieldGroup>
-          <GroupField
-            id="loan-group"
-            groups={groups.flatMap((g) => (g.id ? [{ id: g.id, name: g.name }] : []))}
-            value={groupId ?? ''}
-            onChange={setGroupId}
-          />
+          {groupField}
           {others.length > 1 && (
             <Field>
               <FieldLabel htmlFor="loan-person">Person</FieldLabel>

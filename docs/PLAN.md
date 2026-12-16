@@ -143,6 +143,7 @@ Added after the MVP build:
 - [x] Groups list, new group, members, rename, archive
 - [x] Group page: summary, balances, who pays whom, transactions and payments
 - [x] Group and person pickers in the shared, loan and recurring forms; settle up per person and group
+- [x] Group field always visible, with member names; a group with only me asks to add people (it used to be left out silently)
 - [x] Home per-group balances; Activity group filter and group names
 
 **Done when:** a group of three or more can add bills, see the same suggestions on every phone, and settle to zero.

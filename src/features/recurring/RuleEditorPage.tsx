@@ -22,7 +22,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { shareableGroups, useGroups } from '@/features/group/hooks'
+import { groupChoices, startGroup, useGroups } from '@/features/group/hooks'
 import { NoGroupAlert } from '@/features/group/NoGroupAlert'
 import { emptyValues } from '@/features/transactions/formValues'
 import type { SaveTransactionPayload } from '@/features/transactions/payload'
@@ -267,9 +267,8 @@ function SharedRuleForm({
 }) {
   const query = useGroups()
   if (query.isPending) return <Skeleton className="h-40 w-full" />
-  const usable = shareableGroups(query.data ?? [])
-  const groups = (query.data ?? []).filter((g) => usable.includes(g) || g.id === template?.group_id)
-  const start = groups.find((g) => g.id === template?.group_id) ?? groups[0]
+  const groups = groupChoices(query.data ?? [], template?.group_id)
+  const start = startGroup(groups, template?.group_id)
   if (!start) return <NoGroupAlert />
   const memberIds = start.members.map((m) => m.id)
   return (

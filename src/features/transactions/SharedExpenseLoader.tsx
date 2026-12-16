@@ -1,7 +1,7 @@
 import { useUser } from '@/auth/useSession'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { Skeleton } from '@/components/ui/skeleton'
-import { shareableGroups, useGroups } from '@/features/group/hooks'
+import { groupChoices, startGroup, useGroups } from '@/features/group/hooks'
 import { NoGroupAlert } from '@/features/group/NoGroupAlert'
 import type { Transaction } from './api'
 import type { PersonalTxnValues } from './formValues'
@@ -36,9 +36,8 @@ export function SharedExpenseLoader({ txn, convert, groupId }: Props) {
   }
 
   // A bill keeps its own group as a choice even if that is archived now.
-  const usable = shareableGroups(query.data)
-  const groups = query.data.filter((g) => usable.includes(g) || g.id === txn?.group_id)
-  const start = groups.find((g) => g.id === (txn?.group_id ?? groupId)) ?? groups[0]
+  const groups = groupChoices(query.data, txn?.group_id)
+  const start = startGroup(groups, txn?.group_id ?? groupId)
   if (!start) return <NoGroupAlert />
 
   const memberIds = start.members.map((m) => m.id)
