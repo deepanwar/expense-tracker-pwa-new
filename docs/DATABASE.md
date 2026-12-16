@@ -31,8 +31,8 @@ A working reference for the applied schema ([supabase/migrations/0001_init.sql](
 | Delete a transaction | `from('transactions').update({ deleted_at })` |
 | Settlement | `from('settlements').insert(...)`; delete with `deleted_at` |
 | Accounts, categories | normal insert/update (archive with `is_archived`, don't delete) |
-| Group | `insert` into `groups` (creator becomes a member automatically) |
-| Add flatmate | `rpc('add_group_member', { gid, member_email })` |
+| Group | `insert` into `groups` (creator becomes a member automatically); only `name` and `archived_at` can be updated |
+| Add member | `rpc('add_group_member', { gid, member_email })` |
 | Recurring rule | normal insert/update on `recurring_rules`; set `next_run_on = start_on` |
 | Generate due recurring | `rpc('run_due_recurring', { p_today: todayISO() })` on app open (only my own rules run) |
 | Profile (UPI) | `from('profiles').update(...).eq('id', me)` |
@@ -102,6 +102,7 @@ Loans between the flatmates carry the flat `group_id` (see D8 in [DECISIONS.md](
 |---|---|---|
 | `account_balances` | `account_id, user_id, name, type, is_archived, balance` (no `opening_balance`; read it from `accounts`) | Accounts screen, account pickers |
 | `member_balances` | `group_id, user_id, net` | Home balance card. `net > 0`: others owe this user. Rows with `group_id` NULL are loans outside a group (and net-zero personal expenses). |
+| `group_spending` | `group_id, user_id, spent` | Group page: total spent and each member's share (`group_expense` only). |
 | `spending_by_category` | `user_id, month, category_id, is_shared, spent` | Reports. `spent` is the user's share. Filter by `user_id = me`. |
 
 All views are `security_invoker`, so RLS applies. Always filter `member_balances` and `spending_by_category` by `user_id`; RLS lets you see the flatmate's rows too.
@@ -119,7 +120,7 @@ All views are `security_invoker`, so RLS applies. Always filter `member_balances
 - Categories: system, mine, and my flatmate's.
 - Transactions: ones I created, ones in my groups, and ones where I am a payer or split.
 - Settlements: ones I am in, or in my groups.
-- Recurring rules: mine, plus rules in my groups.
+- Recurring rules: mine, plus rules in my groups (read only; only the creator can change one).
 
 ## Privileges (GRANTs)
 
@@ -132,8 +133,8 @@ This project does **not** auto-grant new `public` tables to the API roles. RLS p
 Fix these with additive migrations at the phase noted. Record each fix in [DECISIONS.md](DECISIONS.md).
 
 1. ~~**`run_due_recurring` breaks for the flatmate.**~~ Fixed in `0003_run_due_recurring_fix.sql`: it only runs the caller's own rules, skips a failing rule with a warning (retried next time), takes the caller's local date, and counts dates from `start_on` so monthly rules don't drift.
-2. **Payers/splits are directly writable (fix before adding more users).** `payers_all` and `splits_all` allow insert/update/delete for anyone who can see the transaction, which bypasses the `save_transaction` total checks. Fine for two trusted users. Later: make them select-only and keep all writes in the RPC (it is `security invoker`, so it would need `security definer` with explicit checks).
-3. **Income `account_id` ownership is not checked.** The payer trigger covers payer rows, but nothing checks that `transactions.account_id` belongs to the creator. Low risk (account IDs of others are not visible). Add a trigger alongside fix 2.
-4. **Editing a soft-deleted transaction id** fails with a primary-key error, because the update skips deleted rows and the insert reuses the id. The UI must not offer edit on deleted rows.
+2. ~~**Payers/splits are directly writable.**~~ Fixed in `0004_groups.sql`: `save_transaction` is SECURITY DEFINER with its own checks and is the only way to write transactions, payers and splits. Before: `payers_all` and `splits_all` allow insert/update/delete for anyone who can see the transaction, which bypasses the `save_transaction` total checks. Fine for two trusted users. Later: make them select-only and keep all writes in the RPC (it is `security invoker`, so it would need `security definer` with explicit checks).
+3. ~~**Income `account_id` ownership is not checked.**~~ Fixed in `0004_groups.sql` (checked in `save_transaction`). Before: The payer trigger covers payer rows, but nothing checks that `transactions.account_id` belongs to the creator. Low risk (account IDs of others are not visible). Add a trigger alongside fix 2.
+4. **Editing a soft-deleted transaction id** fails with "This transaction was deleted" since `0004_groups.sql`; before, with a primary-key error, because the update skips deleted rows and the insert reuses the id. The UI must not offer edit on deleted rows.
 5. **`add_group_member` needs the flatmate to have signed in once.** Show that error message in the UI.
 6. **Borrowed money doesn't reach my account balance.** A borrow is a `loan` whose payer is the flatmate, and there is no field for the account the money arrived in, so `account_balances` doesn't go up. The flatmate's account goes down only if they record the loan as lent. Fix later with an optional receiving account (e.g. `transactions.account_id` on loans, counted by `account_balances`) in an additive migration.

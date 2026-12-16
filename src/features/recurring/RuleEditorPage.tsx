@@ -1,10 +1,9 @@
-import { Link, useNavigate } from '@tanstack/react-router'
-import { Trash2Icon, UsersIcon } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
+import { Trash2Icon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/auth/useSession'
 import { PageHeader } from '@/components/PageHeader'
-import { Alert, AlertAction, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,7 +22,8 @@ import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from '@/
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { useMyGroup } from '@/features/group/hooks'
+import { shareableGroups, useGroups } from '@/features/group/hooks'
+import { NoGroupAlert } from '@/features/group/NoGroupAlert'
 import { emptyValues } from '@/features/transactions/formValues'
 import type { SaveTransactionPayload } from '@/features/transactions/payload'
 import { SharedExpenseForm } from '@/features/transactions/SharedExpenseForm'
@@ -265,28 +265,17 @@ function SharedRuleForm({
   template: SaveTransactionPayload | null
   templateMode: TemplateMode
 }) {
-  const group = useMyGroup()
-  if (group.isPending) return <Skeleton className="h-40 w-full" />
-  const g = group.data
-  if (!g || g.members.length < 2) {
-    return (
-      <Alert>
-        <UsersIcon />
-        <AlertTitle>Add your flatmate first</AlertTitle>
-        <AlertDescription>Shared rules split each bill with your flatmate.</AlertDescription>
-        <AlertAction>
-          <Button asChild size="sm" variant="outline">
-            <Link to="/settings/group">Set up</Link>
-          </Button>
-        </AlertAction>
-      </Alert>
-    )
-  }
-  const memberIds = g.members.map((m) => m.id)
+  const query = useGroups()
+  if (query.isPending) return <Skeleton className="h-40 w-full" />
+  const usable = shareableGroups(query.data ?? [])
+  const groups = (query.data ?? []).filter((g) => usable.includes(g) || g.id === template?.group_id)
+  const start = groups.find((g) => g.id === template?.group_id) ?? groups[0]
+  if (!start) return <NoGroupAlert />
+  const memberIds = start.members.map((m) => m.id)
   return (
     <SharedExpenseForm
-      groupId={template?.group_id ?? g.id}
-      members={g.members}
+      groups={groups}
+      initialGroupId={start.id}
       initial={template ? sharedValuesFromTemplate(template, me, memberIds) : emptySharedValues(me, memberIds)}
       template={templateMode}
     />

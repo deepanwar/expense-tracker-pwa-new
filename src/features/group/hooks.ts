@@ -2,41 +2,60 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { useUser } from '@/auth/useSession'
 import { qk } from '@/lib/queryKeys'
-import { addGroupMember, createGroup, getMyGroup } from './api'
+import { addGroupMember, createGroup, listGroups, renameGroup, setGroupArchived, type Group } from './api'
 import { firstName } from './names'
 
-/** The flat group with its members, or null if I haven't created or joined one. */
-export function useMyGroup() {
-  return useQuery({ queryKey: qk.groupRoot, queryFn: getMyGroup, staleTime: 5 * 60_000 })
+/** All my groups with members, archived included. */
+export function useGroups() {
+  return useQuery({ queryKey: qk.groupsRoot, queryFn: listGroups, staleTime: 5 * 60_000 })
 }
 
-/** userId -> display name ("You" for me, first name for others). */
+/** Groups a new bill can go into: active, with someone to share with. */
+export function shareableGroups(groups: readonly Group[]): Group[] {
+  return groups.filter((g) => !g.archived && g.members.length > 1)
+}
+
+/** userId -> display name ("You" for me, first name for others), across all my groups. */
 export function useMemberNames() {
   const me = useUser().id
-  const { data } = useMyGroup()
+  const { data } = useGroups()
   return useMemo(
-    () => new Map((data?.members ?? []).map((m) => [m.id, m.id === me ? 'You' : firstName(m.name)])),
+    () =>
+      new Map((data ?? []).flatMap((g) => g.members.map((m) => [m.id, m.id === me ? 'You' : firstName(m.name)] as const))),
     [data, me],
   )
 }
 
-export function useCreateGroup() {
+/** Runs a group change, then refreshes my groups. */
+function useGroupMutation<V, R>(mutationFn: (vars: V) => Promise<R>, alsoRefresh: readonly (readonly string[])[] = []) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (name: string) => createGroup(name),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: qk.groupRoot }),
+    mutationFn,
+    onSuccess: () =>
+      Promise.all([qk.groupsRoot, ...alsoRefresh].map((queryKey) => queryClient.invalidateQueries({ queryKey }))),
   })
 }
 
+export function useCreateGroup() {
+  return useGroupMutation((name: string) => createGroup(name))
+}
+
+export function useRenameGroup() {
+  return useGroupMutation(({ id, name }: { id: string; name: string }) => renameGroup(id, name))
+}
+
+export function useArchiveGroup() {
+  // Archiving pauses the group's recurring rules.
+  return useGroupMutation(
+    ({ id, archived }: { id: string; archived: boolean }) => setGroupArchived(id, archived),
+    [qk.recurringRoot],
+  )
+}
+
 export function useAddMember() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ groupId, email }: { groupId: string; email: string }) => addGroupMember(groupId, email),
-    // A new member makes their categories and shared bills visible too.
-    onSuccess: () =>
-      Promise.all([
-        queryClient.invalidateQueries({ queryKey: qk.groupRoot }),
-        queryClient.invalidateQueries({ queryKey: qk.categoriesRoot }),
-      ]),
-  })
+  // A new member makes their categories visible too.
+  return useGroupMutation(
+    ({ groupId, email }: { groupId: string; email: string }) => addGroupMember(groupId, email),
+    [qk.categoriesRoot],
+  )
 }

@@ -13,6 +13,7 @@ export type TxnFilters = {
   type?: FilterType
   account?: string
   category?: string
+  group?: string
   q?: string
 }
 
@@ -29,6 +30,7 @@ export function parseFilters(search: Record<string, unknown>): TxnFilters {
     type,
     account: str(search.account),
     category: str(search.category),
+    group: str(search.group),
     q: q?.slice(0, 100),
   }
   // Undefined keys stay out of the URL.
@@ -46,7 +48,7 @@ export function ilikePattern(term: string): string {
 
 /** How many filter chips are set (the search box is counted separately). */
 export function activeFilterCount(f: TxnFilters): number {
-  return [f.from || f.to, f.type, f.account, f.category].filter(Boolean).length
+  return [f.from || f.to, f.type, f.account, f.category, f.group].filter(Boolean).length
 }
 
 export function hasFilters(f: TxnFilters): boolean {

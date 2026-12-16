@@ -15,7 +15,7 @@ import { LoanLoader } from './LoanLoader'
 import { SharedExpenseLoader } from './SharedExpenseLoader'
 import { TransactionForm } from './TransactionForm'
 
-export function EditTransactionPage({ id }: { id: string }) {
+export function EditTransactionPage({ id, fromGroup }: { id: string; fromGroup?: string }) {
   const me = useUser().id
   const txn = useTransaction(id)
   // Making a personal expense shared: the form as typed moves to the shared form. Nothing is saved until Save.
@@ -24,7 +24,11 @@ export function EditTransactionPage({ id }: { id: string }) {
 
   return (
     <section>
-      <PageHeader title="Edit transaction" backTo="/transactions" />
+      <PageHeader
+        title="Edit transaction"
+        backTo={fromGroup ? '/groups/$id' : '/transactions'}
+        backParams={fromGroup ? { id: fromGroup } : undefined}
+      />
 
       {txn.isPending && (
         <div className="flex flex-col gap-4">
@@ -86,7 +90,7 @@ export function EditTransactionPage({ id }: { id: string }) {
         <div className="flex flex-col gap-6">
           <Alert>
             <UsersIcon />
-            <AlertTitle>Your flatmate will see this expense</AlertTitle>
+            <AlertTitle>Everyone in the group will see this expense</AlertTitle>
             <AlertDescription>
               They can see and edit the description, amount, date, category and notes, but not your account. Nothing
               changes until you save.

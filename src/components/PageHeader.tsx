@@ -7,16 +7,18 @@ type PageHeaderProps = {
   title: string
   /** Shows a back button linking here. */
   backTo?: LinkProps['to']
+  /** Path params for `backTo`, e.g. { id } for /groups/$id. */
+  backParams?: Record<string, string>
   /** Right-aligned slot, e.g. an "Add" button. */
   action?: ReactNode
 }
 
-export function PageHeader({ title, backTo, action }: PageHeaderProps) {
+export function PageHeader({ title, backTo, backParams, action }: PageHeaderProps) {
   return (
     <header className="mb-4 flex min-h-10 items-center gap-1">
       {backTo && (
         <Button asChild variant="ghost" size="icon" className="-ml-2">
-          <Link to={backTo} aria-label="Back">
+          <Link to={backTo} params={backParams as LinkProps['params']} aria-label="Back">
             <ChevronLeftIcon />
           </Link>
         </Button>

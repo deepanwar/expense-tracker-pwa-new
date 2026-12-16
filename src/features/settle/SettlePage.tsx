@@ -22,77 +22,77 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from '@/components/ui/item'
+import { ItemGroup } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Spinner } from '@/components/ui/spinner'
 import { AccountSelect } from '@/features/accounts/AccountSelect'
-import { useFlatmate, useMyNet } from '@/features/balances/hooks'
-import type { Member } from '@/features/group/api'
+import { netsIn, useMemberBalances } from '@/features/balances/hooks'
+import { netWith, suggestPayments } from '@/features/balances/simplify'
+import type { Group, Member } from '@/features/group/api'
+import { GroupLoader } from '@/features/group/GroupLoader'
 import { firstName } from '@/features/group/names'
 import { useMyProfile } from '@/features/profile/hooks'
-import { formatDayHeader, todayISO } from '@/lib/dates'
+import { todayISO } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
 import { formatINR, paiseToInput, parseRupees, type Paise } from '@/lib/money'
 import { androidIntentUrl, detectPlatform, upiApp, upiLink, type UpiAppId } from '@/lib/upi'
 import { cn } from '@/lib/utils'
-import { useDeleteSettlement, useRecordSettlement, useSettlements } from './hooks'
+import { useGroupSettlements, useRecordSettlement } from './hooks'
 import { RecordSettlementDrawer } from './RecordSettlementDrawer'
-import { balanceHeadline, buildSettlement, describeSettlement, METHOD_LABELS } from './settlement'
+import { balanceHeadline, buildSettlement, settleNote } from './settlement'
+import { SettlementRow } from './SettlementRow'
 import { UpiQr } from './UpiQr'
 
-export function SettlePage() {
-  const { group, mate } = useFlatmate()
-  const net = useMyNet()
-  const [recordOpen, setRecordOpen] = useState(false)
+/** Settle up with one person in one group. */
+export function SettlePage({ groupId, personId }: { groupId: string; personId: string }) {
+  return (
+    <GroupLoader id={groupId}>
+      {(group) => <SettleWith key={group.id} group={group} other={group.members.find((m) => m.id === personId)} />}
+    </GroupLoader>
+  )
+}
 
-  const loading = group.isPending || net.isPending
-  const error = group.error ?? net.error
+function SettleWith({ group, other }: { group: Group; other: Member | undefined }) {
+  const me = useUser().id
+  const balances = useMemberBalances()
+  const [recordOpen, setRecordOpen] = useState(false)
+  // The same suggestion as "Who pays whom" on the group page.
+  const net = useMemo(
+    () => (other ? netWith(suggestPayments(netsIn(balances.data ?? [], group.id)), me, other.id) : 0),
+    [balances.data, group.id, me, other],
+  )
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Settle up" backTo="/" />
+      <PageHeader title="Settle up" backTo="/groups/$id" backParams={{ id: group.id }} />
 
-      {loading && <Skeleton className="h-28 w-full rounded-xl" />}
-      {error && (
-        <ErrorAlert
-          title="Couldn’t load your balance"
-          error={error}
-          onRetry={() => void Promise.all([group.refetch(), net.refetch()])}
-        />
-      )}
-
-      {!loading && !error && !mate && (
+      {(!other || other.id === me) && (
         <Alert>
           <UsersIcon />
-          <AlertTitle>Add your flatmate first</AlertTitle>
-          <AlertDescription>Settling up needs someone to settle with.</AlertDescription>
-          <AlertAction>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/settings/group">Set up</Link>
-            </Button>
-          </AlertAction>
+          <AlertTitle>This person isn’t in {group.name}</AlertTitle>
+          <AlertDescription>Open the group and pick someone to settle with.</AlertDescription>
         </Alert>
       )}
+      {balances.isPending && <Skeleton className="h-28 w-full rounded-xl" />}
+      {balances.isError && (
+        <ErrorAlert title="Couldn’t load your balance" error={balances.error} onRetry={() => balances.refetch()} />
+      )}
 
-      {mate && net.data !== undefined && group.data && (
+      {other && other.id !== me && balances.isSuccess && (
         <>
           <Card>
             <CardHeader>
-              <CardDescription>Flat balance</CardDescription>
+              <CardDescription>{group.name}</CardDescription>
               <CardTitle
-                className={cn(
-                  'text-2xl tabular-nums',
-                  net.data > 0 && 'text-primary',
-                  net.data < 0 && 'text-destructive',
-                )}
+                className={cn('text-2xl tabular-nums', net > 0 && 'text-primary', net < 0 && 'text-destructive')}
               >
-                {balanceHeadline(net.data, firstName(mate.name), formatINR)}
+                {balanceHeadline(net, firstName(other.name), formatINR)}
               </CardTitle>
             </CardHeader>
           </Card>
 
-          {net.data < 0 && <PaySection key={net.data} mate={mate} groupId={group.data.id} owed={-net.data} />}
-          {net.data > 0 && <ReceiveSection mate={mate} />}
+          {net < 0 && <PaySection key={net} mate={other} group={group} owed={-net} />}
+          {net > 0 && <ReceiveSection mate={other} group={group} />}
 
           <Button variant="outline" size="lg" onClick={() => setRecordOpen(true)}>
             <ReceiptTextIcon data-icon="inline-start" />
@@ -101,13 +101,13 @@ export function SettlePage() {
           <RecordSettlementDrawer
             open={recordOpen}
             onOpenChange={setRecordOpen}
-            groupId={group.data.id}
-            other={mate}
-            iPaid={net.data <= 0}
-            amount={Math.abs(net.data)}
+            groupId={group.id}
+            other={other}
+            iPaid={net <= 0}
+            amount={Math.abs(net)}
           />
 
-          <History />
+          <History groupId={group.id} other={other} />
         </>
       )}
     </section>
@@ -115,7 +115,7 @@ export function SettlePage() {
 }
 
 /** I owe: pay through UPI, then confirm before anything is recorded. */
-function PaySection({ mate, groupId, owed }: { mate: Member; groupId: string; owed: Paise }) {
+function PaySection({ mate, group, owed }: { mate: Member; group: Group; owed: Paise }) {
   const me = useUser().id
   const profile = useMyProfile()
   const record = useRecordSettlement()
@@ -139,7 +139,7 @@ function PaySection({ mate, groupId, owed }: { mate: Member; groupId: string; ow
 
   const preferred = upiApp(profile.data?.preferred_upi_app)
   const payment = mate.upiId
-    ? { upiId: mate.upiId, name: mate.name, amount: amount ?? 0, note: 'Flat settle up', ref: settlementId }
+    ? { upiId: mate.upiId, name: mate.name, amount: amount ?? 0, note: settleNote(group.name), ref: settlementId }
     : null
 
   /** Only a user tap opens a payment link; invalid input stops it. */
@@ -157,7 +157,7 @@ function PaySection({ mate, groupId, owed }: { mate: Member; groupId: string; ow
       id: settlementId,
       me,
       otherId: mate.id,
-      groupId,
+      groupId: group.id,
       iPaid: true,
       amount: amount!,
       accountId,
@@ -283,7 +283,7 @@ function PaySection({ mate, groupId, owed }: { mate: Member; groupId: string; ow
 }
 
 /** They owe me: show my UPI QR so they can scan it from their phone. */
-function ReceiveSection({ mate }: { mate: Member }) {
+function ReceiveSection({ mate, group }: { mate: Member; group: Group }) {
   const profile = useMyProfile()
   const myUpi = profile.data?.upi_id
   const name = firstName(mate.name)
@@ -313,7 +313,7 @@ function ReceiveSection({ mate }: { mate: Member }) {
       </CardHeader>
       <CardContent>
         <UpiQr
-          link={upiLink({ upiId: myUpi, name: profile.data.full_name, note: 'Flat settle up' })}
+          link={upiLink({ upiId: myUpi, name: profile.data.full_name, note: settleNote(group.name) })}
           upiId={myUpi}
         />
       </CardContent>
@@ -321,22 +321,22 @@ function ReceiveSection({ mate }: { mate: Member }) {
   )
 }
 
-function History() {
+/** Payments between this person and me in this group. */
+function History({ groupId, other }: { groupId: string; other: Member }) {
+  const settlements = useGroupSettlements(groupId)
   const me = useUser().id
-  const settlements = useSettlements()
-  const { group } = useFlatmate()
-  const del = useDeleteSettlement()
-  const [deleting, setDeleting] = useState<string | null>(null)
-  const nameOf = (id: string) => firstName(group.data?.members.find((m) => m.id === id)?.name ?? 'Someone')
+  const ours = settlements.data?.filter((s) =>
+    [s.from_user_id, s.to_user_id].every((id) => id === me || id === other.id),
+  )
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="px-1 text-sm font-medium text-muted-foreground">Payments</h2>
+      <h2 className="px-1 text-sm font-medium text-muted-foreground">Payments with {firstName(other.name)}</h2>
       {settlements.isPending && <Skeleton className="h-14 w-full rounded-lg" />}
       {settlements.isError && (
         <ErrorAlert title="Couldn’t load payments" error={settlements.error} onRetry={() => settlements.refetch()} />
       )}
-      {settlements.data?.length === 0 && (
+      {ours?.length === 0 && (
         <Empty className="border border-dashed">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -348,50 +348,10 @@ function History() {
         </Empty>
       )}
       <ItemGroup className="gap-0">
-        {settlements.data?.map((s) => (
-          <Item key={s.id} asChild>
-            <button type="button" className="w-full text-left" onClick={() => setDeleting(s.id)}>
-              <ItemContent>
-                <ItemTitle>{describeSettlement(s, me, nameOf, formatINR)}</ItemTitle>
-                <ItemDescription>
-                  {[formatDayHeader(s.settled_on), METHOD_LABELS[s.method], upiApp(s.payment_app)?.label, s.note]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </ItemDescription>
-              </ItemContent>
-            </button>
-          </Item>
+        {ours?.map((s) => (
+          <SettlementRow key={s.id} settlement={s} showDate />
         ))}
       </ItemGroup>
-
-      <AlertDialog open={!!deleting} onOpenChange={(open) => !open && setDeleting(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete this payment?</AlertDialogTitle>
-            <AlertDialogDescription>The balance goes back to what it was before it.</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={del.isPending}
-              onClick={(e) => {
-                e.preventDefault()
-                del.mutate(deleting!, {
-                  onSuccess: () => {
-                    toast.success('Payment deleted')
-                    setDeleting(null)
-                  },
-                  onError: (err) => toast.error(friendlyError(err)),
-                })
-              }}
-            >
-              {del.isPending && <Spinner data-icon="inline-start" />}
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </section>
   )
 }

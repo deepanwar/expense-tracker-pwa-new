@@ -68,6 +68,18 @@ export function sharedValuesFromPersonal(p: PersonalTxnValues, me: string, membe
   }
 }
 
+/** The form moved to another group: keep the bill's details, start payers and split over for its members. */
+export function switchGroup(v: SharedValues, me: string, memberIds: readonly string[]): SharedValues {
+  const fresh = emptySharedValues(me, memberIds)
+  return {
+    ...v,
+    paidBy: v.paidBy !== 'multiple' && memberIds.includes(v.paidBy) ? v.paidBy : me,
+    payerRows: fresh.payerRows,
+    equalIds: fresh.equalIds,
+    exactText: {},
+  }
+}
+
 type SharedTxn = TxnForDisplay & {
   description: string
   category_id: string | null

@@ -91,7 +91,7 @@ function CategoryForm({ kind, category, onDone }: { kind: CategoryKind; category
         <DrawerTitle>
           {category ? 'Edit category' : `New ${kind === 'income' ? 'income' : 'expense'} category`}
         </DrawerTitle>
-        <DrawerDescription>Your flatmate can see its name on shared expenses.</DrawerDescription>
+        <DrawerDescription>People in your groups can see its name on shared expenses.</DrawerDescription>
       </DrawerHeader>
 
       <FieldGroup className="overflow-y-auto px-4">

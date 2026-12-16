@@ -28,6 +28,7 @@ async function fetchPage(page: number, filters: TxnFilters = {}) {
   if (filters.to) query = query.lte('txn_date', filters.to)
   if (filters.type) query = query.eq('type', dbType(filters.type))
   if (filters.category) query = query.eq('category_id', filters.category)
+  if (filters.group) query = query.eq('group_id', filters.group)
   if (filters.q) query = query.ilike('description', ilikePattern(filters.q))
   if (filters.account) {
     query = query

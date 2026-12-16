@@ -30,7 +30,7 @@ export function useSaveUpiSettings() {
     onSuccess: () =>
       Promise.all([
         queryClient.invalidateQueries({ queryKey: qk.profile(user.id) }),
-        queryClient.invalidateQueries({ queryKey: qk.groupRoot }),
+        queryClient.invalidateQueries({ queryKey: qk.groupsRoot }),
       ]),
   })
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildGroupExpensePayload } from './payload'
-import { emptySharedValues, payersOf, sharedTotals, sharedValuesFromPersonal, sharedValuesFromTxn, splitOf } from './sharedForm'
+import { emptySharedValues, payersOf, sharedTotals, sharedValuesFromPersonal, sharedValuesFromTxn, splitOf, switchGroup } from './sharedForm'
 
 const members = ['mate', 'me']
 
@@ -81,6 +81,23 @@ describe('shared form state', () => {
       ['me', 50001],
       ['mate', 50000],
     ])
+  })
+
+  it('moving to another group keeps the details and starts payers and split over', () => {
+    const v = {
+      ...emptySharedValues('me', members),
+      amountText: '900',
+      description: 'Cab',
+      accountId: 'card',
+      paidBy: 'mate',
+      splitMethod: 'exact' as const,
+      exactText: { me: '450', mate: '450' },
+    }
+    const moved = switchGroup(v, 'me', ['amit', 'me', 'neha'])
+    expect(moved).toMatchObject({ amountText: '900', description: 'Cab', accountId: 'card', paidBy: 'me', exactText: {} })
+    expect(moved.equalIds).toEqual(['me', 'amit', 'neha'])
+    expect(moved.payerRows.map((r) => r.userId)).toEqual(['me', 'amit', 'neha'])
+    expect(switchGroup(v, 'me', ['me', 'mate', 'amit']).paidBy).toBe('mate')
   })
 
   it('reopens a saved bill: flatmate paid, equal split', () => {

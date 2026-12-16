@@ -18,8 +18,8 @@ src/
     accounts/   api.ts, hooks.ts, AccountsPage.tsx, AccountForm.tsx
     categories/
     transactions/  api.ts, hooks.ts, payload.ts (+ payload.test.ts), TransactionForm.tsx, TransactionList.tsx
-    group/
-    balances/
+    group/      groups list, group page, members and archive
+    balances/   nets per group, simplify.ts (who pays whom)
     settle/
     recurring/
     reports/

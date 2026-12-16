@@ -84,7 +84,7 @@ function AccountForm({ account, onDone }: { account?: Account; onDone: () => voi
     <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-col">
       <DrawerHeader>
         <DrawerTitle>{account ? 'Edit account' : 'New account'}</DrawerTitle>
-        <DrawerDescription>Accounts are private. Your flatmate never sees them.</DrawerDescription>
+        <DrawerDescription>Accounts are private. People in your groups never see them.</DrawerDescription>
       </DrawerHeader>
 
       <FieldGroup className="overflow-y-auto px-4">

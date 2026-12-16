@@ -56,12 +56,13 @@ export function describeShared(
       : `${payers.map((u) => (u === me ? 'You' : nameOf(u))).join(' & ')} paid`
 
   const myShare = txn.transaction_splits.find((s) => s.user_id === me)?.share_amount ?? 0
+  if (!paidBy.has(me) && myShare === 0) return `${who} · you’re not in this one`
   const net = (paidBy.get(me) ?? 0) - myShare
   const mine = net > 0 ? `you lent ${format(net)}` : net < 0 ? `you owe ${format(-net)}` : 'settled'
   return `${who} · ${mine}`
 }
 
-/** "You lent Rahul ₹500" / "Rahul lent you ₹500", from my side. */
+/** "You lent Rahul ₹500" / "Rahul lent you ₹500" / "Rahul lent Amit ₹500" (others in my group). */
 export function describeLoan(
   txn: TxnForDisplay,
   me: string,
@@ -71,6 +72,7 @@ export function describeLoan(
   const lender = txn.transaction_payers[0]?.user_id
   const borrower = txn.transaction_splits[0]?.user_id
   const amount = format(txn.total_amount)
-  if (lender === me) return `You lent ${borrower ? nameOf(borrower) : 'someone'} ${amount}`
-  return `${lender ? nameOf(lender) : 'Someone'} lent you ${amount}`
+  const from = lender === me ? 'You' : lender ? nameOf(lender) : 'Someone'
+  const to = borrower === me ? 'you' : borrower ? nameOf(borrower) : 'someone'
+  return `${from} lent ${to} ${amount}`
 }

@@ -23,7 +23,7 @@ A **mobile-first progressive web app (PWA)** expense manager (phones are the mai
 
 - Personal expenses and income across multiple **accounts** (cash, bank, credit card, wallet)
 - **Categories** (17 system defaults seeded, users can add their own)
-- One shared **group** ("Flat") with **shared expenses**
+- **Groups** (the flat, trips, ...) with **shared expenses**, per-group balances and "who pays whom" (D25)
 - **Multiple payers** per expense, and one payer paying from several accounts
 - **Splitting**: equal and exact for the MVP; percent and shares already supported by the schema
 - **Lend / borrow** between the two users
@@ -33,7 +33,7 @@ A **mobile-first progressive web app (PWA)** expense manager (phones are the mai
 - CSV export as a backup
 
 ### Deliberately out of the MVP
-Debt simplification, invites/roles/multiple groups, placeholder (unregistered) users, settlement confirmation flow, offline sync, push notifications, activity log, multi-currency, budgets, receipts, app lock, import. **Keep the schema as-is, so these can be added later without migrations that reshape data.**
+Invites/roles, placeholder (unregistered) users, settlement confirmation flow, offline sync, push notifications, activity log, multi-currency, budgets, receipts, app lock, import. **Keep the schema as-is, so these can be added later without migrations that reshape data.**
 
 ## Tech stack
 - **Frontend:** React + Vite + TypeScript, `vite-plugin-pwa` (installable app; internet required for the MVP, no offline sync yet)
@@ -128,4 +128,4 @@ Summary only. The detailed checklist and status live in [docs/PLAN.md](docs/PLAN
 7. Reports (`spending_by_category`), filters, CSV export
 
 ## Later growth ideas (not now)
-Placeholder friends and invite links → multiple groups and roles → debt simplification → push notifications → offline sync → receipts and OCR → natural-language / Hinglish expense entry (possibly via local Ollama) → trip mode with multiple currencies → Play Store listing via Capacitor/TWA.
+Placeholder friends and invite links → roles → push notifications → offline sync → receipts and OCR → natural-language / Hinglish expense entry (possibly via local Ollama) → trip mode with multiple currencies → Play Store listing via Capacitor/TWA.

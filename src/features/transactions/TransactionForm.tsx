@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { UsersIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
@@ -21,6 +20,7 @@ import { useSaveTransaction } from './hooks'
 import type { PersonalTxnValues } from './formValues'
 import { buildPersonalPayload } from './payload'
 import type { TemplateMode } from './templateMode'
+import { useReturn } from './useReturn'
 
 type Props = {
   /** Set when editing an existing transaction. */
@@ -36,7 +36,7 @@ type Props = {
 /** Add/edit form for a personal expense or income. Saves through save_transaction. */
 export function TransactionForm({ id, initial, template, onMakeShared }: Props) {
   const user = useUser()
-  const navigate = useNavigate()
+  const goBack = useReturn()
   const save = useSaveTransaction()
   const noAccounts = useHasNoAccounts()
 
@@ -82,7 +82,7 @@ export function TransactionForm({ id, initial, template, onMakeShared }: Props) 
     save.mutate(payload, {
       onSuccess: () => {
         toast.success(id ? 'Transaction updated' : type === 'income' ? 'Income added' : 'Expense added')
-        void navigate({ to: '/transactions' })
+        goBack()
       },
       onError: (err) => toast.error(friendlyError(err)),
     })

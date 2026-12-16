@@ -147,6 +147,7 @@ export type Database = {
       }
       groups: {
         Row: {
+          archived_at: string | null
           created_at: string
           created_by: string
           id: string
@@ -155,6 +156,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -162,6 +164,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           created_at?: string
           created_by?: string
           id?: string
@@ -627,6 +630,30 @@ export type Database = {
           },
         ]
       }
+      group_spending: {
+        Row: {
+          group_id: string | null
+          spent: number | null
+          user_id: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "transaction_splits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "groups"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       member_balances: {
         Row: {
           group_id: string | null
@@ -669,6 +696,10 @@ export type Database = {
         Returns: undefined
       }
       can_see_transaction: { Args: { tid: string }; Returns: boolean }
+      can_settle_with: {
+        Args: { gid: string; other: string }
+        Returns: boolean
+      }
       is_group_member: { Args: { gid: string }; Returns: boolean }
       run_due_recurring: { Args: { p_today?: string }; Returns: number }
       save_transaction: { Args: { p: Json }; Returns: string }

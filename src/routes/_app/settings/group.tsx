@@ -1,4 +1,8 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { GroupPage } from '@/features/group/GroupPage'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
-export const Route = createFileRoute('/_app/settings/group')({ component: GroupPage })
+// The single-flat screen used to live here; groups have their own pages now.
+export const Route = createFileRoute('/_app/settings/group')({
+  beforeLoad: () => {
+    throw redirect({ to: '/groups' })
+  },
+})

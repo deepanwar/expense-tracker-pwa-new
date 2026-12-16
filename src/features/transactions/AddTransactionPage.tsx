@@ -8,12 +8,16 @@ import { TransactionForm } from './TransactionForm'
 
 export type AddMode = 'expense' | 'shared' | 'income' | 'loan'
 
-export function AddTransactionPage({ mode = 'expense' }: { mode?: AddMode }) {
+export function AddTransactionPage({ mode = 'expense', groupId }: { mode?: AddMode; groupId?: string }) {
   const navigate = useNavigate()
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Add" backTo="/transactions" />
+      <PageHeader
+        title="Add"
+        backTo={groupId ? '/groups/$id' : '/transactions'}
+        backParams={groupId ? { id: groupId } : undefined}
+      />
       {/* The mode lives in the URL (?type=), so each form starts fresh when it changes. */}
       <ToggleGroup
         type="single"
@@ -21,7 +25,7 @@ export function AddTransactionPage({ mode = 'expense' }: { mode?: AddMode }) {
         value={mode}
         onValueChange={(next) => {
           if (next === 'expense' || next === 'shared' || next === 'income' || next === 'loan') {
-            void navigate({ to: '/add', search: { type: next }, replace: true })
+            void navigate({ to: '/add', search: (prev) => ({ ...prev, type: next }), replace: true })
           }
         }}
         aria-label="Type"
@@ -35,9 +39,9 @@ export function AddTransactionPage({ mode = 'expense' }: { mode?: AddMode }) {
       </ToggleGroup>
 
       {mode === 'shared' ? (
-        <SharedExpenseLoader />
+        <SharedExpenseLoader groupId={groupId} />
       ) : mode === 'loan' ? (
-        <LoanLoader />
+        <LoanLoader groupId={groupId} />
       ) : (
         <TransactionForm key={mode} initial={emptyValues(mode)} />
       )}

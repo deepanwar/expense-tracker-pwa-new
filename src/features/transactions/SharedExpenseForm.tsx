@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { CheckIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
@@ -19,12 +18,14 @@ import {
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { AccountSelect } from '@/features/accounts/AccountSelect'
 import { useHasNoAccounts } from '@/features/accounts/hooks'
 import { NoAccountsAlert } from '@/features/accounts/NoAccountsAlert'
 import { CategoryPicker } from '@/features/categories/CategoryPicker'
-import type { Member } from '@/features/group/api'
+import type { Group } from '@/features/group/api'
+import { GroupField } from '@/features/group/GroupField'
 import { firstName } from '@/features/group/names'
 import { isISODate } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
@@ -34,12 +35,14 @@ import { DeleteTransactionButton } from './DeleteTransactionButton'
 import { useSaveTransaction } from './hooks'
 import { buildGroupExpensePayload } from './payload'
 import type { TemplateMode } from './templateMode'
-import { newRowKey, orderMembers, sharedTotals, splitOf, payersOf, type SharedValues } from './sharedForm'
+import { newRowKey, orderMembers, sharedTotals, splitOf, switchGroup, payersOf, type SharedValues } from './sharedForm'
+import { useReturn } from './useReturn'
 
 type Props = {
   id?: string
-  groupId: string
-  members: Member[]
+  /** Groups the bill can go in, including its current one. */
+  groups: readonly Group[]
+  initialGroupId: string
   initial: SharedValues
   /** Set when `id` is a personal expense being made shared. */
   converting?: boolean
@@ -47,14 +50,16 @@ type Props = {
   template?: TemplateMode
 }
 
-/** Add/edit a shared flat expense: who paid (one or more people) and how it splits. */
-export function SharedExpenseForm({ id, groupId, members, initial, converting, template }: Props) {
+/** Add/edit a shared group expense: who paid (one or more people) and how it splits. */
+export function SharedExpenseForm({ id, groups, initialGroupId, initial, converting, template }: Props) {
   const me = useUser().id
-  const navigate = useNavigate()
+  const goBack = useReturn()
   const save = useSaveTransaction()
   const noAccounts = useHasNoAccounts()
 
   const [v, setV] = useState(initial)
+  const [groupId, setGroupId] = useState(initialGroupId)
+  const members = groups.find((g) => g.id === groupId)?.members ?? []
   const [submitted, setSubmitted] = useState(false)
   const set = <K extends keyof SharedValues>(key: K, value: SharedValues[K]) => setV((s) => ({ ...s, [key]: value }))
 
@@ -115,7 +120,7 @@ export function SharedExpenseForm({ id, groupId, members, initial, converting, t
     save.mutate(payload, {
       onSuccess: () => {
         toast.success(converting ? 'Now a shared expense' : id ? 'Shared expense updated' : 'Shared expense added')
-        void navigate({ to: '/transactions' })
+        goBack()
       },
       onError: (err) => toast.error(friendlyError(err)),
     })
@@ -126,6 +131,17 @@ export function SharedExpenseForm({ id, groupId, members, initial, converting, t
       {noAccounts && <NoAccountsAlert />}
 
       <FieldGroup>
+        <GroupField
+          id="shared-group"
+          groups={groups}
+          value={groupId}
+          onChange={(next) => {
+            setGroupId(next)
+            const ids = groups.find((g) => g.id === next)!.members.map((m) => m.id)
+            setV((s) => switchGroup(s, me, ids))
+          }}
+        />
+
         <Field data-invalid={!!show('amount')}>
           <FieldLabel htmlFor="shared-amount">Total amount</FieldLabel>
           <AmountInput
@@ -168,23 +184,42 @@ export function SharedExpenseForm({ id, groupId, members, initial, converting, t
 
       <FieldSet>
         <FieldLegend>Paid by</FieldLegend>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          value={v.paidBy}
-          onValueChange={(next) => next && set('paidBy', next)}
-          aria-label="Paid by"
-          className="grid w-full"
-          style={{ gridTemplateColumns: `repeat(${ids.length + 1}, minmax(0, 1fr))` }}
-          spacing={0}
-        >
-          {ids.map((uid) => (
-            <ToggleGroupItem key={uid} value={uid} className="truncate">
-              {nameOf(uid)}
-            </ToggleGroupItem>
-          ))}
-          <ToggleGroupItem value="multiple">Multiple</ToggleGroupItem>
-        </ToggleGroup>
+        {ids.length <= 2 ? (
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            value={v.paidBy}
+            onValueChange={(next) => next && set('paidBy', next)}
+            aria-label="Paid by"
+            className="grid w-full"
+            style={{ gridTemplateColumns: `repeat(${ids.length + 1}, minmax(0, 1fr))` }}
+            spacing={0}
+          >
+            {ids.map((uid) => (
+              <ToggleGroupItem key={uid} value={uid} className="truncate">
+                {nameOf(uid)}
+              </ToggleGroupItem>
+            ))}
+            <ToggleGroupItem value="multiple">Multiple</ToggleGroupItem>
+          </ToggleGroup>
+        ) : (
+          // Names don't fit side by side on a phone with more people.
+          <Select value={v.paidBy} onValueChange={(next) => set('paidBy', next)}>
+            <SelectTrigger className="w-full" aria-label="Paid by">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                {ids.map((uid) => (
+                  <SelectItem key={uid} value={uid}>
+                    {nameOf(uid)}
+                  </SelectItem>
+                ))}
+                <SelectItem value="multiple">Multiple people</SelectItem>
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+        )}
 
         {v.paidBy === me && (
           <Field data-invalid={!!show('account')}>

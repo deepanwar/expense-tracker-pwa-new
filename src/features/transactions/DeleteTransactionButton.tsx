@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { Trash2Icon } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -16,10 +15,11 @@ import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { friendlyError } from '@/lib/errors'
 import { useDeleteTransaction } from './hooks'
+import { useReturn } from './useReturn'
 
 /** Soft delete (sets deleted_at) after a confirm. */
 export function DeleteTransactionButton({ id }: { id: string }) {
-  const navigate = useNavigate()
+  const goBack = useReturn()
   const del = useDeleteTransaction()
 
   return (
@@ -45,7 +45,7 @@ export function DeleteTransactionButton({ id }: { id: string }) {
               del.mutate(id, {
                 onSuccess: () => {
                   toast.success('Transaction deleted')
-                  void navigate({ to: '/transactions' })
+                  goBack()
                 },
                 onError: (err) => toast.error(friendlyError(err)),
               })

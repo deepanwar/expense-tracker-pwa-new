@@ -222,6 +222,9 @@ describe('describeShared', () => {
         fmt,
       ),
     ).toBe('You & Rahul paid · settled')
+    expect(describeShared(bill([['mate', 120000]], [['neha', 120000]]), 'me', names, fmt)).toBe(
+      'Rahul paid ₹1200 · you’re not in this one',
+    )
   })
 })
 
@@ -271,6 +274,7 @@ describe('buildLoanPayload', () => {
     const txn = { ...p, transaction_payers: p.payers, transaction_splits: p.splits }
     expect(describeLoan(txn, 'me', names, fmt)).toBe('You lent Rahul ₹500')
     expect(describeLoan(txn, 'mate', () => 'Deepak', fmt)).toBe('Deepak lent you ₹500')
+    expect(describeLoan(txn, 'neha', (u) => (u === 'me' ? 'Deepak' : 'Rahul'), fmt)).toBe('Deepak lent Rahul ₹500')
     expect(myAmount(txn, 'me')).toBe(0)
   })
 })

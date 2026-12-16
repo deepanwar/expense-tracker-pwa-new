@@ -23,6 +23,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { accountTypeMeta } from '@/features/accounts/accountTypes'
 import { useAccounts } from '@/features/accounts/hooks'
 import { useCategories } from '@/features/categories/hooks'
+import { useGroups } from '@/features/group/hooks'
 import { todayISO } from '@/lib/dates'
 import { addMonths, monthEnd, monthOf } from '@/features/reports/report'
 import type { FilterType, TxnFilters } from './filters'
@@ -58,11 +59,13 @@ export function FiltersDrawer({ open, onOpenChange, filters, onApply }: Props) {
 function FiltersForm({ filters, onApply }: { filters: TxnFilters; onApply: (next: TxnFilters) => void }) {
   const accounts = useAccounts()
   const categories = useCategories()
+  const myGroups = useGroups()
   const [from, setFrom] = useState(filters.from ?? '')
   const [to, setTo] = useState(filters.to ?? '')
   const [type, setType] = useState<string>(filters.type ?? ANY)
   const [account, setAccount] = useState(filters.account ?? ANY)
   const [category, setCategory] = useState(filters.category ?? ANY)
+  const [group, setGroup] = useState(filters.group ?? ANY)
 
   const thisMonth = monthOf(todayISO())
   const rangeError = from && to && to < from ? 'The end date is before the start date.' : null
@@ -81,6 +84,7 @@ function FiltersForm({ filters, onApply }: { filters: TxnFilters; onApply: (next
       type: type === ANY ? undefined : (type as FilterType),
       account: account === ANY ? undefined : account,
       category: category === ANY ? undefined : category,
+      group: group === ANY ? undefined : group,
     }
     onApply(Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined)) as TxnFilters)
   }
@@ -140,6 +144,27 @@ function FiltersForm({ filters, onApply }: { filters: TxnFilters; onApply: (next
             <ToggleGroupItem value="loan">Loans</ToggleGroupItem>
           </ToggleGroup>
         </Field>
+
+        {(myGroups.data?.length ?? 0) > 0 && (
+          <Field>
+            <FieldLabel htmlFor="filter-group">Group</FieldLabel>
+            <Select value={group} onValueChange={setGroup}>
+              <SelectTrigger id="filter-group" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value={ANY}>Any group</SelectItem>
+                  {myGroups.data?.map((g) => (
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.name}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </Field>
+        )}
 
         <Field>
           <FieldLabel htmlFor="filter-account">Account</FieldLabel>

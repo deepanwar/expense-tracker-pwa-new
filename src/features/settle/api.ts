@@ -1,20 +1,21 @@
 import { supabase } from '@/lib/supabase'
 import type { buildSettlement } from './settlement'
 
-/** Recent settlements I'm in (RLS), newest first. */
-export async function listSettlements() {
+/** Every payment in one of my groups, between any two members, newest first. */
+export async function listGroupSettlements(groupId: string) {
   const { data, error } = await supabase
     .from('settlements')
     .select('id, group_id, from_user_id, to_user_id, amount, method, payment_app, settled_on, note, created_at')
+    .eq('group_id', groupId)
     .is('deleted_at', null)
     .order('settled_on', { ascending: false })
     .order('created_at', { ascending: false })
-    .limit(50)
+    .limit(1000)
   if (error) throw error
   return data
 }
 
-export type Settlement = Awaited<ReturnType<typeof listSettlements>>[number]
+export type Settlement = Awaited<ReturnType<typeof listGroupSettlements>>[number]
 
 export async function insertSettlement(row: ReturnType<typeof buildSettlement>): Promise<void> {
   const { error } = await supabase.from('settlements').insert(row)

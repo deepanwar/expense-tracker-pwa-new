@@ -49,20 +49,27 @@ export function buildSettlement(input: SettlementInput) {
   }
 }
 
-/** "You paid Rahul ₹600" / "Rahul paid you ₹600". */
+/** "You paid Rahul ₹600" / "Rahul paid you ₹600" / "Neha paid Rahul ₹600" (others in my group). */
 export function describeSettlement(
   s: { from_user_id: string; to_user_id: string; amount: Paise },
   me: string,
   nameOf: (userId: string) => string,
   format: (paise: Paise) => string,
 ): string {
-  const amount = format(s.amount)
-  return s.from_user_id === me ? `You paid ${nameOf(s.to_user_id)} ${amount}` : `${nameOf(s.from_user_id)} paid you ${amount}`
+  const from = s.from_user_id === me ? 'You' : nameOf(s.from_user_id)
+  const to = s.to_user_id === me ? 'you' : nameOf(s.to_user_id)
+  return `${from} paid ${to} ${format(s.amount)}`
 }
 
-/** Headline for my net balance with one other person. */
+/** Headline for what one other person and I should pay each other (> 0: they pay me). */
 export function balanceHeadline(net: Paise, otherName: string, format: (paise: Paise) => string): string {
   if (net > 0) return `${otherName} owes you ${format(net)}`
   if (net < 0) return `You owe ${otherName} ${format(-net)}`
-  return 'All settled up'
+  return `Nothing to settle with ${otherName}`
+}
+
+/** UPI payment note for a group. Plain ASCII only: some UPI apps reject other characters. */
+export function settleNote(groupName: string): string {
+  const name = groupName.replace(/[^a-zA-Z0-9]+/g, ' ').trim().slice(0, 30)
+  return `${name} settle up`.trim()
 }

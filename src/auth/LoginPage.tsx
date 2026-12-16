@@ -28,7 +28,7 @@ export function LoginPage() {
         <CardHeader className="text-center">
           <img src={`${import.meta.env.BASE_URL}pwa-192x192.png`} alt="" className="mx-auto mb-2 size-16 rounded-2xl" />
           <CardTitle className="text-2xl">Expense Tracker</CardTitle>
-          <CardDescription>Personal and flat expenses in one place</CardDescription>
+          <CardDescription>Personal and shared expenses in one place</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-4">
           {error && (

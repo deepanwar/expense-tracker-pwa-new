@@ -75,7 +75,7 @@ function UpiForm({ initial }: { initial: UpiSettings }) {
           {submitted && error ? (
             <FieldError>{error}</FieldError>
           ) : (
-            <FieldDescription>Your flatmate pays you here when they settle up.</FieldDescription>
+            <FieldDescription>People in your groups pay you here when they settle up.</FieldDescription>
           )}
         </Field>
 

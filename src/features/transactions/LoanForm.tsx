@@ -1,4 +1,3 @@
-import { useNavigate } from '@tanstack/react-router'
 import { useState, type FormEvent } from 'react'
 import { toast } from 'sonner'
 import { useUser } from '@/auth/useSession'
@@ -6,6 +5,7 @@ import { AmountInput } from '@/components/AmountInput'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
@@ -13,6 +13,7 @@ import { AccountSelect } from '@/features/accounts/AccountSelect'
 import { useHasNoAccounts } from '@/features/accounts/hooks'
 import { NoAccountsAlert } from '@/features/accounts/NoAccountsAlert'
 import type { Member } from '@/features/group/api'
+import { GroupField } from '@/features/group/GroupField'
 import { firstName } from '@/features/group/names'
 import { isISODate } from '@/lib/dates'
 import { friendlyError } from '@/lib/errors'
@@ -20,6 +21,7 @@ import { parseRupees } from '@/lib/money'
 import { DeleteTransactionButton } from './DeleteTransactionButton'
 import { useSaveTransaction } from './hooks'
 import { buildLoanPayload, type LoanDirection } from './payload'
+import { useReturn } from './useReturn'
 
 export type LoanValues = {
   direction: LoanDirection
@@ -30,20 +32,29 @@ export type LoanValues = {
   notes: string
 }
 
+export type LoanGroup = { id: string | null; name: string; others: Pick<Member, 'id' | 'name'>[] }
+
 type Props = {
   id?: string
-  groupId: string | null
+  /** Groups the loan can go in, with the other people in each. One entry when editing. */
+  groups: readonly LoanGroup[]
+  initialGroupId: string | null
   /** The other person on the loan. */
-  other: Pick<Member, 'id' | 'name'>
+  initialOtherId: string
   initial: LoanValues
 }
 
-/** Lend to or borrow from the flatmate. Saved as a `loan` transaction (D8: carries the flat group). */
-export function LoanForm({ id, groupId, other, initial }: Props) {
+/** Lend to or borrow from someone in a group. Saved as a `loan` transaction (D8: carries the group). */
+export function LoanForm({ id, groups, initialGroupId, initialOtherId, initial }: Props) {
   const me = useUser().id
-  const navigate = useNavigate()
+  const goBack = useReturn()
   const save = useSaveTransaction()
   const noAccounts = useHasNoAccounts()
+  const [groupId, setGroupId] = useState(initialGroupId)
+  const [otherId, setOtherId] = useState(initialOtherId)
+  const others = groups.find((g) => g.id === groupId)?.others ?? []
+  // Changing the group can leave the chosen person behind.
+  const other = others.find((o) => o.id === otherId) ?? others[0]!
   const name = firstName(other.name)
 
   const [v, setV] = useState(initial)
@@ -79,7 +90,7 @@ export function LoanForm({ id, groupId, other, initial }: Props) {
     save.mutate(payload, {
       onSuccess: () => {
         toast.success(id ? 'Loan updated' : 'Loan added')
-        void navigate({ to: '/transactions' })
+        goBack()
       },
       onError: (err) => toast.error(friendlyError(err)),
     })
@@ -88,6 +99,36 @@ export function LoanForm({ id, groupId, other, initial }: Props) {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       {lent && noAccounts && <NoAccountsAlert />}
+
+      {(groups.length > 1 || others.length > 1) && (
+        <FieldGroup>
+          <GroupField
+            id="loan-group"
+            groups={groups.flatMap((g) => (g.id ? [{ id: g.id, name: g.name }] : []))}
+            value={groupId ?? ''}
+            onChange={setGroupId}
+          />
+          {others.length > 1 && (
+            <Field>
+              <FieldLabel htmlFor="loan-person">Person</FieldLabel>
+              <Select value={other.id} onValueChange={setOtherId}>
+                <SelectTrigger id="loan-person" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    {others.map((o) => (
+                      <SelectItem key={o.id} value={o.id}>
+                        {o.name}
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            </Field>
+          )}
+        </FieldGroup>
+      )}
 
       <ToggleGroup
         type="single"

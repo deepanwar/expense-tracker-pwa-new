@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@/components/ui/input-group'
 import { useAccounts } from '@/features/accounts/hooks'
 import { useCategoryMap } from '@/features/categories/hooks'
+import { useGroups } from '@/features/group/hooks'
 import { formatDayHeader } from '@/lib/dates'
 import { activeFilterCount, type TxnFilters } from './filters'
 import { FiltersDrawer } from './FiltersDrawer'
@@ -22,6 +23,7 @@ export function FilterBar({ filters, onChange }: Props) {
   const [text, setText] = useState(filters.q ?? '')
   const accounts = useAccounts()
   const categories = useCategoryMap()
+  const groups = useGroups()
   const count = activeFilterCount(filters)
 
   // The last search this box pushed to the URL, so typing isn't overwritten
@@ -71,6 +73,11 @@ export function FilterBar({ filters, onChange }: Props) {
   if (filters.category) {
     const c = categories.get(filters.category)
     chips.push({ key: 'category', label: c ? `${c.icon ?? ''} ${c.name}`.trim() : 'Category', clear: () => without('category') })
+  }
+
+  if (filters.group) {
+    const name = groups.data?.find((g) => g.id === filters.group)?.name ?? 'Group'
+    chips.push({ key: 'group', label: name, clear: () => without('group') })
   }
 
   return (

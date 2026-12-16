@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { balanceHeadline, buildSettlement, describeSettlement } from './settlement'
+import { balanceHeadline, buildSettlement, describeSettlement, settleNote } from './settlement'
 
 const fmt = (p: number) => `₹${p / 100}`
 
@@ -53,6 +53,14 @@ describe('settlements', () => {
     )
     expect(balanceHeadline(500, 'Rahul', fmt)).toBe('Rahul owes you ₹5')
     expect(balanceHeadline(-500, 'Rahul', fmt)).toBe('You owe Rahul ₹5')
-    expect(balanceHeadline(0, 'Rahul', fmt)).toBe('All settled up')
+    expect(balanceHeadline(0, 'Rahul', fmt)).toBe('Nothing to settle with Rahul')
+    const people = (u: string) => (u === 'neha' ? 'Neha' : 'Rahul')
+    expect(describeSettlement({ from_user_id: 'neha', to_user_id: 'mate', amount: 100 }, 'me', people, fmt)).toBe(
+      'Neha paid Rahul ₹1',
+    )
+  })
+  it('keeps the UPI note plain', () => {
+    expect(settleNote('Goa trip 🏖️ & co')).toBe('Goa trip co settle up')
+    expect(settleNote('गोवा')).toBe('settle up')
   })
 })

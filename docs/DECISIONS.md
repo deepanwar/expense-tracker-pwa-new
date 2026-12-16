@@ -130,3 +130,15 @@ Also edited `components/ui/item.tsx` for phone list rows: `ItemMedia` is vertica
 ## D24: Make a personal expense shared (2026-12-16)
 **Decision:** Editing my own personal expense offers "Make this a shared expense". It opens the shared form with the values as typed (equal split, I paid), warns that the flatmate will see the details, and saves through `save_transaction` with the same `id`, so the bill keeps its history and is never counted twice. Nothing is written until Save. Income can't be converted, and there is no shared → personal button.
 **Why:** Old entries are often added as personal first; deleting and retyping them is tedious. The RPC already supports changing the type, so no migration was needed.
+
+## D25: Multiple groups (2026-12-16)
+**Decision:**
+- Any number of groups. `/groups` lists them, `/groups/$id` shows the summary (my balance, total spent, my share), everyone's balance, "Who pays whom", and transactions mixed with payments. `/groups/$id/settings` has members, rename and archive.
+- "Who pays whom" is the fewest payments that clear the group's balances (`balances/simplify.ts`): an exact search up to 12 people with a balance, biggest-to-biggest above that. It is a suggestion worked out from `member_balances`, never stored. The trade-off is that someone may pay a person they never shared a bill with; the page says so.
+- Balances stay separate per group. Home shows the overall total and one row per group. Settling is always one person in one group (`/settle?group=&person=`).
+- Groups are archived, never deleted. Archiving blocks new bills and pauses the group's recurring rules; settling up still works, and reactivating does not resume the rules.
+- `?group=` on `/add` and `/transactions/$id` picks the group and returns there after saving.
+- Migration 0004 makes `save_transaction` the only write path (SECURITY DEFINER with all checks inside, direct table writes revoked), and limits recurring rule edits to their creator and settlements to people in the group.
+**Why:** The user wants trips and other groups next to the flat. Trusting every member with direct row writes was only fine for two people.
+**Not included:** removing members, leaving a group, roles, invite links. A new member must be a Google test user and have signed in once.
+**Replaces:** the single-flat parts of D8, D19 and D20.

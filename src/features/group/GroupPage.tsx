@@ -1,229 +1,235 @@
-import { HomeIcon, UserPlusIcon } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
-import { toast } from 'sonner'
+import { Link } from '@tanstack/react-router'
+import { ArchiveIcon, ArrowRightIcon, PlusIcon, ReceiptIcon, SettingsIcon, UserPlusIcon } from 'lucide-react'
+import { useMemo } from 'react'
 import { useUser } from '@/auth/useSession'
 import { ErrorAlert } from '@/components/ErrorAlert'
 import { PageHeader } from '@/components/PageHeader'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import {
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerTitle,
-} from '@/components/ui/drawer'
-import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
-import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
+import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from '@/components/ui/item'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Spinner } from '@/components/ui/spinner'
-import { friendlyError } from '@/lib/errors'
+import { netsIn, useGroupSpending, useMemberBalances } from '@/features/balances/hooks'
+import { suggestPayments } from '@/features/balances/simplify'
+import { useGroupSettlements } from '@/features/settle/hooks'
+import { TransactionList } from '@/features/transactions/TransactionList'
+import { formatINR, sumPaise } from '@/lib/money'
+import { cn } from '@/lib/utils'
 import type { Group } from './api'
-import { useAddMember, useCreateGroup, useMyGroup } from './hooks'
-import { initials } from './names'
+import { GroupLoader } from './GroupLoader'
+import { firstName, initials } from './names'
 
-export function GroupPage() {
-  const group = useMyGroup()
+/** One group: totals, everyone's balance, who pays whom, and its transactions and payments. */
+export function GroupPage({ id }: { id: string }) {
+  return <GroupLoader id={id}>{(group) => <GroupDetails key={group.id} group={group} />}</GroupLoader>
+}
+
+function GroupDetails({ group }: { group: Group }) {
+  const settlements = useGroupSettlements(group.id)
+  const filters = useMemo(() => ({ group: group.id }), [group.id])
+  const alone = group.members.length < 2
 
   return (
     <section className="flex flex-col gap-6">
-      <PageHeader title="Flat" backTo="/settings" />
-      {group.isPending && <Skeleton className="h-40 w-full rounded-xl" />}
-      {group.isError && <ErrorAlert title="Couldn’t load your flat" error={group.error} onRetry={() => group.refetch()} />}
-      {group.isSuccess && (group.data ? <Members group={group.data} /> : <CreateGroup />)}
+      <PageHeader
+        title={group.name}
+        backTo="/groups"
+        action={
+          <Button asChild variant="ghost" size="icon">
+            <Link to="/groups/$id/settings" params={{ id: group.id }} aria-label="Members and group settings">
+              <SettingsIcon />
+            </Link>
+          </Button>
+        }
+      />
+
+      {group.archived && (
+        <Alert>
+          <ArchiveIcon />
+          <AlertTitle>This group is archived</AlertTitle>
+          <AlertDescription>You can still settle up. To add expenses, make it active again in its settings.</AlertDescription>
+        </Alert>
+      )}
+
+      <Summary group={group} />
+
+      {!group.archived &&
+        (alone ? (
+          <Button asChild size="lg">
+            <Link to="/groups/$id/settings" params={{ id: group.id }}>
+              <UserPlusIcon data-icon="inline-start" />
+              Add people
+            </Link>
+          </Button>
+        ) : (
+          <Button asChild size="lg">
+            <Link to="/add" search={{ type: 'shared', group: group.id }}>
+              <PlusIcon data-icon="inline-start" />
+              Add expense
+            </Link>
+          </Button>
+        ))}
+
+      <section className="flex flex-col gap-4">
+        <h2 className="px-1 font-medium">Transactions</h2>
+        {settlements.isError && (
+          <ErrorAlert title="Couldn’t load payments" error={settlements.error} onRetry={() => settlements.refetch()} />
+        )}
+        <TransactionList
+          filters={filters}
+          fromGroup={group.id}
+          settlements={settlements.data}
+          empty={
+            <Empty className="border border-dashed">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <ReceiptIcon />
+                </EmptyMedia>
+                <EmptyTitle>No transactions yet</EmptyTitle>
+                <EmptyDescription>Expenses, loans and payments in this group show up here.</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          }
+        />
+      </section>
     </section>
   )
 }
 
-function CreateGroup() {
-  const create = useCreateGroup()
-  const [name, setName] = useState('Flat')
-  const [submitted, setSubmitted] = useState(false)
-  const error = !name.trim() ? 'Enter a name.' : null
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    setSubmitted(true)
-    if (error) return
-    create.mutate(name.trim(), {
-      onSuccess: () => toast.success('Flat created'),
-      onError: (err) => toast.error(friendlyError(err)),
-    })
-  }
-
-  return (
-    <Empty className="border border-dashed">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <HomeIcon />
-        </EmptyMedia>
-        <EmptyTitle>Set up your flat</EmptyTitle>
-        <EmptyDescription>Create a group for shared bills, then add your flatmate.</EmptyDescription>
-      </EmptyHeader>
-      <EmptyContent>
-        <form onSubmit={handleSubmit} noValidate className="w-full">
-          <FieldGroup>
-            <Field data-invalid={submitted && !!error}>
-              <FieldLabel htmlFor="group-name">Name</FieldLabel>
-              <Input
-                id="group-name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                maxLength={40}
-                aria-invalid={submitted && !!error}
-              />
-              {submitted && <FieldError>{error}</FieldError>}
-            </Field>
-            <Button type="submit" disabled={create.isPending}>
-              {create.isPending && <Spinner data-icon="inline-start" />}
-              Create flat
-            </Button>
-          </FieldGroup>
-        </form>
-      </EmptyContent>
-    </Empty>
-  )
-}
-
-function Members({ group }: { group: Group }) {
+function Summary({ group }: { group: Group }) {
   const me = useUser().id
-  const [adding, setAdding] = useState(false)
+  const balances = useMemberBalances()
+  const spending = useGroupSpending(group.id)
 
-  return (
-    <>
-      <section className="flex flex-col gap-2">
-        <h2 className="px-1 text-sm font-medium text-muted-foreground">{group.name} · members</h2>
-        <ItemGroup className="gap-2">
-          {group.members.map((m) => (
-            <Item key={m.id} variant="outline">
-              <ItemMedia>
-                <Avatar size="lg">
-                  {m.avatarUrl && <AvatarImage src={m.avatarUrl} alt="" referrerPolicy="no-referrer" />}
-                  <AvatarFallback>{initials(m.name)}</AvatarFallback>
-                </Avatar>
-              </ItemMedia>
-              <ItemContent className="min-w-0">
-                <ItemTitle className="w-full">
-                  <span className="truncate">{m.name}</span>
-                  {m.id === me && <Badge variant="secondary">You</Badge>}
-                </ItemTitle>
-                <ItemDescription className="truncate">{m.email}</ItemDescription>
-              </ItemContent>
-            </Item>
-          ))}
-        </ItemGroup>
-      </section>
+  const nets = useMemo(() => netsIn(balances.data ?? [], group.id), [balances.data, group.id])
+  const payments = useMemo(() => suggestPayments(nets), [nets])
 
-      {group.members.length < 2 && (
-        <Empty className="border border-dashed">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <UserPlusIcon />
-            </EmptyMedia>
-            <EmptyTitle>Add your flatmate</EmptyTitle>
-            <EmptyDescription>They need to sign in to the app once before you can add them.</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Button onClick={() => setAdding(true)}>
-              <UserPlusIcon data-icon="inline-start" />
-              Add flatmate
-            </Button>
-          </EmptyContent>
-        </Empty>
-      )}
-
-      {group.members.length >= 2 && (
-        <Button variant="outline" onClick={() => setAdding(true)}>
-          <UserPlusIcon data-icon="inline-start" />
-          Add member
-        </Button>
-      )}
-
-      <AddMemberDrawer groupId={group.id} open={adding} onOpenChange={setAdding} />
-    </>
-  )
-}
-
-function AddMemberDrawer({
-  groupId,
-  open,
-  onOpenChange,
-}: {
-  groupId: string
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  const add = useAddMember()
-  const [email, setEmail] = useState('')
-  const [submitted, setSubmitted] = useState(false)
-  const trimmed = email.trim()
-  const error = !/^\S+@\S+\.\S+$/.test(trimmed) ? 'Enter their Gmail address.' : null
-
-  function handleSubmit(e: FormEvent) {
-    e.preventDefault()
-    setSubmitted(true)
-    if (error) return
-    add.mutate(
-      { groupId, email: trimmed },
-      {
-        onSuccess: () => {
-          toast.success('Flatmate added')
-          setEmail('')
-          setSubmitted(false)
-          onOpenChange(false)
-        },
-        onError: (err) => toast.error(friendlyError(err)),
-      },
+  const error = balances.error ?? spending.error
+  if (error) {
+    return (
+      <ErrorAlert
+        title="Couldn’t load the balances"
+        error={error}
+        onRetry={() => void Promise.all([balances.refetch(), spending.refetch()])}
+      />
     )
   }
 
+  if (balances.isPending || !spending.data) return <Skeleton className="h-48 w-full rounded-xl" />
+
+  const netOf = (id: string) => nets.find((n) => n.userId === id)?.net ?? 0
+  const mine = netOf(me)
+  const member = (id: string) => group.members.find((m) => m.id === id)
+  const nameOf = (id: string) => (id === me ? 'You' : firstName(member(id)?.name ?? 'Former member'))
+  // Members, plus anyone with a balance who is no longer one, so the list always adds up.
+  const people = [...new Set([...group.members.map((m) => m.id), ...nets.filter((n) => n.net).map((n) => n.userId)])]
+
   return (
-    <Drawer open={open} onOpenChange={onOpenChange} repositionInputs={false}>
-      <DrawerContent>
-        <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-col">
-          <DrawerHeader>
-            <DrawerTitle>Add flatmate</DrawerTitle>
-            <DrawerDescription>Use the Google account they signed in with.</DrawerDescription>
-          </DrawerHeader>
-          <FieldGroup className="px-4">
-            <Field data-invalid={submitted && !!error}>
-              <FieldLabel htmlFor="member-email">Email</FieldLabel>
-              <Input
-                id="member-email"
-                type="email"
-                inputMode="email"
-                autoComplete="off"
-                autoCapitalize="none"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@gmail.com"
-                aria-invalid={submitted && !!error}
-              />
-              {submitted && error ? (
-                <FieldError>{error}</FieldError>
+    <>
+      <Card>
+        <CardHeader>
+          <CardDescription>Your balance</CardDescription>
+          <CardTitle
+            className={cn('text-2xl tabular-nums', mine > 0 && 'text-primary', mine < 0 && 'text-destructive')}
+          >
+            {mine === 0 ? 'All settled up' : mine > 0 ? `You get back ${formatINR(mine)}` : `You owe ${formatINR(-mine)}`}
+          </CardTitle>
+          <CardDescription className="tabular-nums">
+            Total spent {formatINR(sumPaise([...spending.data.values()]))} · Your share{' '}
+            {formatINR(spending.data.get(me) ?? 0)}
+          </CardDescription>
+        </CardHeader>
+      </Card>
+
+      {people.length > 1 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-sm font-medium text-muted-foreground">Balances</h2>
+          <ItemGroup className="gap-0">
+            {people.map((id) => {
+              const net = netOf(id)
+              const m = member(id)
+              const content = (
+                <>
+                  <ItemMedia>
+                    <Avatar>
+                      {m?.avatarUrl && <AvatarImage src={m.avatarUrl} alt="" referrerPolicy="no-referrer" />}
+                      <AvatarFallback>{initials(m?.name ?? '?')}</AvatarFallback>
+                    </Avatar>
+                  </ItemMedia>
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full">
+                      <span className="truncate">{id === me ? 'You' : (m?.name ?? 'Former member')}</span>
+                    </ItemTitle>
+                  </ItemContent>
+                  <ItemActions>
+                    <span
+                      className={cn(
+                        'text-sm tabular-nums',
+                        net > 0 ? 'text-primary' : net < 0 ? 'text-destructive' : 'text-muted-foreground',
+                      )}
+                    >
+                      {net === 0
+                        ? 'Settled'
+                        : net > 0
+                          ? `${id === me ? 'get' : 'gets'} back ${formatINR(net)}`
+                          : `${id === me ? 'owe' : 'owes'} ${formatINR(-net)}`}
+                    </span>
+                  </ItemActions>
+                </>
+              )
+              // Tapping someone opens payments with them.
+              return id === me || !m ? (
+                <Item key={id}>{content}</Item>
               ) : (
-                <FieldDescription>If it fails, ask them to open the app and sign in first.</FieldDescription>
-              )}
-            </Field>
-          </FieldGroup>
-          <DrawerFooter>
-            <Button type="submit" size="lg" disabled={add.isPending}>
-              {add.isPending && <Spinner data-icon="inline-start" />}
-              Add
-            </Button>
-            <DrawerClose asChild>
-              <Button type="button" variant="ghost" size="lg">
-                Cancel
-              </Button>
-            </DrawerClose>
-          </DrawerFooter>
-        </form>
-      </DrawerContent>
-    </Drawer>
+                <Item key={id} asChild>
+                  <Link to="/settle" search={{ group: group.id, person: id }}>
+                    {content}
+                  </Link>
+                </Item>
+              )
+            })}
+          </ItemGroup>
+        </section>
+      )}
+
+      {payments.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="px-1 text-sm font-medium text-muted-foreground">Who pays whom</h2>
+          <ItemGroup className="gap-2">
+            {payments.map((p) => {
+              const other = p.from === me ? p.to : p.to === me ? p.from : null
+              return (
+                <Item key={`${p.from}|${p.to}`} variant="outline">
+                  <ItemContent className="min-w-0">
+                    <ItemTitle className="w-full">
+                      <span className="truncate">{nameOf(p.from)}</span>
+                      <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-label="pays" />
+                      <span className="truncate">{nameOf(p.to)}</span>
+                    </ItemTitle>
+                  </ItemContent>
+                  <ItemActions>
+                    <span className="font-medium tabular-nums">{formatINR(p.amount)}</span>
+                    {other && member(other) && (
+                      <Button asChild size="sm" variant={p.from === me ? 'default' : 'outline'}>
+                        <Link to="/settle" search={{ group: group.id, person: other }}>
+                          Settle up
+                        </Link>
+                      </Button>
+                    )}
+                  </ItemActions>
+                </Item>
+              )
+            })}
+          </ItemGroup>
+          {people.length > 2 && (
+            <p className="px-1 text-sm text-muted-foreground">
+              The fewest payments that settle everyone. You may pay someone you didn’t share a bill with.
+            </p>
+          )}
+        </section>
+      )}
+    </>
   )
 }
